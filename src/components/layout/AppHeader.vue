@@ -1,6 +1,10 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 
+import { useUserStore } from '@/stores/userStore'
+
+const userStore = useUserStore()
+
 interface IMenu {
   label: string
   icon: string // Класс PrimeIcons
@@ -10,19 +14,18 @@ interface IMenu {
 
 const itemsLeft = ref<IMenu[]>([
   { label: 'О нас', icon: 'pi pi-about', path: '/' },
-  { label: 'Избранное', icon: 'pi pi-heart', path: '/favorites' },
-  { label: 'Просмотренное', icon: 'pi pi-eye', path: '/watched' },
+  { label: 'Коллекция', icon: 'pi pi-list', path: '/collection' },
 ])
 
 const itemsRight = ref<IMenu[]>([
   { label: 'Поиск', icon: 'pi pi-search', path: '/search' },
   { label: '', icon: 'pi pi-comments', path: '/messages', class: 'scale-150' },
-  { label: '', icon: 'pi pi-user', path: '/auth', class: 'scale-150' },
+  { label: '', icon: 'pi pi-user', path: '/profile', class: 'scale-150' },
 ])
 </script>
 
 <template>
-  <header class="bg-gray-900 text-white py-10 shadow-md text-xl">
+  <header class="bg-gray-900 text-white py-10 shadow-md text-xl" v-if="userStore.userId">
     <nav class="container mx-5 flex items-center justify-between">
       <!-- Левая часть: 3 ссылки -->
       <ul class="flex gap-10">
