@@ -9,9 +9,11 @@ import {
   orderBy,
   query,
   setDoc,
-  Timestamp,
 } from 'firebase/firestore'
 import type { Movie } from '@/types/Movie'
+
+
+
 
 // Инициализируем Firebase один раз
 const firebaseConfig = {
@@ -64,3 +66,13 @@ export async function getMoviesFromCollection(): Promise<Movie[]> {
 
   return movies
 }
+
+export async function deleteMovieFromCollection(movie: Movie) {
+  const user = auth.currentUser
+  if (!user) return
+
+  const movieRef = doc(db, 'users', user.uid, 'movies', movie.id.toString())
+  await deleteDoc(movieRef)
+}
+
+

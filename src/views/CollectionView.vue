@@ -1,34 +1,33 @@
 <template>
-  <main class="min-h-screen bg-gray-100 py-12 px-6">
-    <div class="container mx-auto">
-      <h1 class="text-3xl font-bold text-gray-800 mb-8 text-center">Добавленные фильмы</h1>
+  
+  <AppLoader v-if="isLoading" />
 
-      <div v-if="isLoading" class="flex justify-center my-8">
-        <div class="loader">Загрузка...</div>
-        <!-- Замени на компонент загрузки -->
-      </div>
-
+  
+     
       <MovieGrid
-        :movies="movieStore.moviesCollection || []"
+        :movies="movieStore.moviesCollection.filter((movie) => movie.isAdd)"
         :emptyMessage="'Фильмы не найдены'"
         :showSearchLink="false"
         :isLoading="isLoading"
       />
-    </div>
-  </main>
+   
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+
 import { useMovieStore } from '@/stores/movieStore'
 import MovieGrid from '@/components/layout/AppGridMovie.vue'
+
+import AppLoader from '@/components/common/AppLoader.vue'
+import { onMounted, ref } from 'vue'
 import { getMoviesFromCollection } from '@/api/firebase'
 
+const movieStore = useMovieStore()
 const isLoading = ref(false)
 
-const movieStore = useMovieStore()
 
-onMounted(async () => {
+onMounted(() => {
+  isLoading.value = true
   getMoviesFromCollection()
     .then((movies) => {
       movieStore.moviesCollection = movies
@@ -39,4 +38,5 @@ onMounted(async () => {
       isLoading.value = false
     })
 })
+
 </script>

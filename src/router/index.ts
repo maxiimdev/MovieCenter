@@ -44,7 +44,7 @@ const routes = [
     component: () => import('../views/CollectionView.vue'),
     beforeEnter: checkAuth,
   },
-  
+
   {
     path: '/search',
     name: 'Search',
@@ -62,7 +62,7 @@ const routes = [
     name: 'Auth',
     component: () => import('../views/AuthView.vue'),
   },
-  
+
   {
     path: '/profile',
     name: 'Profile',

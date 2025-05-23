@@ -3,3 +3,7 @@
 li {
   list-style: none;
 }
+
+.loading-card {
+  @apply h-96 bg-white/10 rounded-2xl overflow-hidden relative backdrop-blur-sm border border-white/20;
+}
