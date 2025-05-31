@@ -1,25 +1,56 @@
 import { getMoviesFromCollection } from '@/api/firebase'
-import type { Movie } from '@/types/Movie'
+import { type MovieGenres, type Movie } from '@/types/Movie'
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
+import { GENRES } from '@/constants/genres'
 
 export const useMovieStore = defineStore('movie', () => {
   const movies = ref<Movie[]>()
-
   const moviesCollection = ref<Movie[]>([])
-
   const popularMovies = ref<Movie[]>([])
+  const movieGenres = ref<MovieGenres[]>([])
+
+  // Инициализируем movieGenres с жанрами из констант
+  Object.entries(GENRES).forEach(([id, name]) => {
+    movieGenres.value.push({
+      id: id,
+      name: name,
+      movies: []
+    })
+  })
+
+  const getMoviesGenres = () => {
+    console.log(movieGenres.value)
+  }
+
+
+
 
   const updateMoviesStatusLocal = () => {
-    if (!movies.value || movies.value.length === 0) return
+    // Проверяем, есть ли фильмы в movies или popularMovies
+    if (
+      (!movies.value || movies.value.length === 0) &&
+      (!popularMovies.value || popularMovies.value.length === 0)
+    ) {
+      return
+    }
 
     // Создаем Set для быстрой проверки
     const collectionIds = new Set(moviesCollection.value.map((movie) => movie.id))
 
-    // Обновляем статус каждого фильма
-    movies.value.forEach((movie) => {
-      movie.isAdd = collectionIds.has(movie.id)
-    })
+    // Обновляем статус для movies
+    if (movies.value) {
+      movies.value.forEach((movie) => {
+        movie.isAdd = collectionIds.has(movie.id)
+      })
+    }
+
+    // Обновляем статус для popularMovies
+    if (popularMovies.value) {
+      popularMovies.value.forEach((movie) => {
+        movie.isAdd = collectionIds.has(movie.id)
+      })
+    }
   }
 
   const loadMoviesCollection = async () => {
@@ -37,8 +68,9 @@ export const useMovieStore = defineStore('movie', () => {
   return {
     movies,
     moviesCollection,
+    popularMovies,
     updateMoviesStatusLocal,
     loadMoviesCollection,
-    popularMovies
+    getMoviesGenres
   }
 })

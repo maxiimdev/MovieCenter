@@ -2,6 +2,8 @@
   
   <AppLoader v-if="isLoading" />
 
+  <div class="min-h-screen p-8 bg-gradient-to-br from-purple-600 via-blue-600 to-indigo-800 relative">
+
   
      
       <MovieGrid
@@ -10,6 +12,7 @@
         :showSearchLink="false"
         :isLoading="isLoading"
       />
+  </div>
    
 </template>
 

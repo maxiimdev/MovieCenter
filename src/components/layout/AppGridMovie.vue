@@ -36,12 +36,8 @@ defineProps({
   </div>
 
   <!-- Основной контент -->
-  <div
-    v-else
-    class="min-h-screen p-8 bg-gradient-to-br from-purple-600 via-blue-600 to-indigo-800 relative"
-  >
+  <div v-else class="min-h-screen p-8 relative">
     <!-- Фоновый эффект -->
-    <div class="absolute inset-4 bg-white/5 backdrop-blur-sm rounded-3xl"></div>
 
     <!-- Сетка карточек -->
     <div

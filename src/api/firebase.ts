@@ -48,6 +48,7 @@ export async function addMovieToCollection(movie: Movie) {
   }
 
   await setDoc(movieRef, userMovie)
+  
 }
 
 export async function getMoviesFromCollection(): Promise<Movie[]> {

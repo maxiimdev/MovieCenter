@@ -17,9 +17,9 @@ interface IMenu {
 }
 
 const itemsLeft = ref<IMenu[]>([
+  { label: 'О нас', icon: 'pi pi-star', path: '/about' },
   { label: 'Главная', icon: 'pi pi-home', path: '/home' },
   { label: 'Коллекция', icon: 'pi pi-bookmark', path: '/collection' },
-  { label: 'Популярное', icon: 'pi pi-star', path: '/popular' },
 ])
 
 const itemsRight = ref<IMenu[]>([

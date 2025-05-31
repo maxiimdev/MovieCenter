@@ -3,6 +3,11 @@ import { computed, ref } from 'vue'
 import type { Movie } from '@/types/Movie'
 import { GENRES } from '@/constants/genres'
 import { addMovieToCollection, deleteMovieFromCollection } from '@/api/firebase'
+import AppModal from '../common/AppModal.vue'
+import { useMovieStore } from '@/stores/movieStore'
+import { moviedbService } from '@/api/moviedb'
+
+const movieStore = useMovieStore()
 
 const props = defineProps({
   movie: {
@@ -13,12 +18,44 @@ const props = defineProps({
 
 const isLoading = ref(false)
 const isHovered = ref(false)
+const isOpen = ref(false)
+
+const openModal = () => {
+  isOpen.value = true
+}
+const closeModal = () => {
+  isOpen.value = false
+}
+
+const watchTrailer = async (movieId: string) => {
+  try {
+    // Показываем индикатор загрузки (опционально)
+    // setIsLoadingTrailer(true)
+    
+    const trailerUrl = await moviedbService.getMovieTrailer(movieId)
+    
+    if (trailerUrl) {
+      // Открываем трейлер в новой вкладке
+      window.open(trailerUrl, '_blank', 'noopener,noreferrer')
+    } else {
+      // Уведомляем пользователя
+      alert('Трейлер для этого фильма не найден 😔')
+      console.warn('Трейлер не найден для фильма с ID:', movieId)
+    }
+  } catch (error) {
+    console.error('Ошибка при получении трейлера:', error)
+    alert('Не удалось загрузить трейлер. Попробуйте позже.')
+  } finally {
+    // Скрываем индикатор загрузки (опционально)
+    // setIsLoadingTrailer(false)
+  }
+}
 
 const toggleMovie = async (movie: Movie) => {
   if (isLoading.value) return
-  
+
   isLoading.value = true
-  
+
   if (movie.isAdd) {
     try {
       await deleteMovieFromCollection(movie)
@@ -34,7 +71,9 @@ const toggleMovie = async (movie: Movie) => {
       console.error('Ошибка при добавлении фильма:', error)
     }
   }
-  
+
+  movieStore.loadMoviesCollection()
+
   isLoading.value = false
 }
 
@@ -46,16 +85,16 @@ const posterUrl = computed(() => {
 })
 
 const backdropUrl = computed(() => {
-  return props.movie.backdrop_path
-    ? `https://image.tmdb.org/t/p/w780${props.movie.backdrop_path}`
-    : null
+  return props.movie ? `https://image.tmdb.org/t/p/w780${props.movie.backdrop_path}` : null
 })
 
 const genresText = computed(() => {
-  return props.movie.genre_ids
-    ?.slice(0, 2) // Показываем только первые 2 жанра
-    .map((id) => GENRES[id] || 'Неизвестный')
-    .join(', ') || 'Жанр не указан'
+  return (
+    props.movie.genre_ids
+      ?.slice(0, 2) // Показываем только первые 2 жанра
+      .map((id) => GENRES[id] || 'Неизвестный')
+      .join(', ') || 'Жанр не указан'
+  )
 })
 
 const ratingColor = computed(() => {
@@ -74,163 +113,187 @@ const formatDate = computed(() => {
   return new Date(props.movie.release_date).toLocaleDateString('ru-RU', {
     year: 'numeric',
     month: 'long',
-    day: 'numeric'
+    day: 'numeric',
   })
 })
 </script>
 
 <template>
-  <div 
-    class="group relative bg-gradient-to-br from-gray-900 to-gray-800 rounded-2xl overflow-hidden shadow-2xl hover:shadow-3xl transition-all duration-500 hover:scale-[1.02] hover:-translate-y-2"
-    @mouseenter="isHovered = true"
-    @mouseleave="isHovered = false"
-  >
-    <!-- Background Image with Overlay -->
-    <div v-if="backdropUrl" class="absolute inset-0 opacity-20 group-hover:opacity-30 transition-opacity duration-500">
-      <img 
-        :src="backdropUrl" 
-        :alt="movie.title"
-        class="w-full h-full object-cover"
-      />
-      <div class="absolute inset-0 bg-gradient-to-t from-gray-900 via-gray-900/50 to-transparent"></div>
-    </div>
+  <Teleport to="body">
+    <AppModal :is-open="isOpen" :movie="movie" @close="closeModal" />
+  </Teleport>
 
-    <!-- Main Content -->
-    <div class="relative z-10 p-6">
-      <!-- Header with Poster and Info -->
-      <div class="flex gap-6 mb-6">
-        <!-- Poster -->
-        <div class="relative flex-shrink-0 group/poster">
-          <div class="w-32 h-48 rounded-xl overflow-hidden shadow-xl ring-2 ring-white/10 group-hover:ring-white/20 transition-all duration-300">
-            <img 
-              :src="posterUrl" 
-              :alt="`Постер фильма ${movie.title}`" 
-              class="w-full h-full object-cover group-hover/poster:scale-110 transition-transform duration-500"
-            />
-          </div>
-          
-          <!-- Rating Badge -->
-          <div class="absolute -top-3 -right-3 w-12 h-12 bg-gray-900/90 backdrop-blur rounded-full flex items-center justify-center border-2 border-white/20">
-            <div class="text-center">
-              <div :class="['text-xs font-bold', ratingColor]">
-                {{ ratingPercent }}%
-              </div>
-            </div>
-          </div>
-        </div>
+  <main>
+    <div
+      class="group relative bg-gradient-to-br from-gray-900 to-gray-800 rounded-2xl overflow-hidden shadow-2xl hover:shadow-3xl transition-all duration-500 hover:scale-[1.02] hover:-translate-y-2"
+      @mouseenter="isHovered = true"
+      @mouseleave="isHovered = false"
+    >
+      <!-- Background Image with Overlay -->
+      <div
+        v-if="backdropUrl"
+        class="absolute inset-0 opacity-20 group-hover:opacity-30 transition-opacity duration-500"
+      >
+        <img :src="backdropUrl" :alt="movie.title" class="w-full h-full object-cover" />
+        <div
+          class="absolute inset-0 bg-gradient-to-t from-gray-900 via-gray-900/50 to-transparent"
+        ></div>
+      </div>
 
-        <!-- Movie Info -->
-        <div class="flex-1 min-w-0">
-          <!-- Title -->
-          <h2 class="text-2xl font-bold text-white mb-2 line-clamp-2 group-hover:text-blue-300 transition-colors duration-300">
-            {{ movie.title }}
-          </h2>
-          
-          <!-- Release Date & Language -->
-          <div class="flex items-center gap-4 mb-3 text-gray-400 text-sm">
-            <div class="flex items-center gap-1">
-              <i class="pi pi-calendar text-blue-400"></i>
-              <span>{{ formatDate }}</span>
-            </div>
-            <div class="flex items-center gap-1">
-              <i class="pi pi-globe text-green-400"></i>
-              <span class="uppercase">{{ movie.original_language }}</span>
-            </div>
-          </div>
-
-          <!-- Genres -->
-          <div class="flex flex-wrap gap-2 mb-4">
-            <span 
-              v-for="genre in genresText.split(', ')" 
-              :key="genre"
-              class="px-3 py-1 bg-white/10 backdrop-blur rounded-full text-xs text-white/80 border border-white/20"
+      <!-- Main Content -->
+      <div class="relative z-10 p-6">
+        <!-- Header with Poster and Info -->
+        <div class="flex gap-6 mb-6">
+          <!-- Poster -->
+          <div class="relative flex-shrink-0 group/poster">
+            <div
+              class="w-32 h-48 rounded-xl overflow-hidden shadow-xl ring-2 ring-white/10 group-hover:ring-white/20 transition-all duration-300"
             >
-              {{ genre }}
-            </span>
-          </div>
+              <img
+                :src="posterUrl"
+                :alt="`Постер фильма ${movie.title}`"
+                class="w-full h-full object-cover group-hover/poster:scale-110 transition-transform duration-500"
+              />
+            </div>
 
-          <!-- Stats -->
-          <div class="grid grid-cols-2 gap-4 text-sm">
-            <div class="bg-white/5 backdrop-blur rounded-lg p-3 border border-white/10">
-              <div class="flex items-center gap-2 text-yellow-400 mb-1">
-                <i class="pi pi-star-fill"></i>
-                <span class="font-semibold">Рейтинг</span>
-              </div>
-              <div class="text-white text-lg font-bold">
-                {{ movie.vote_average?.toFixed(1) || 'N/A' }} / 10
+            <!-- Rating Badge -->
+            <div
+              class="absolute -top-3 -right-3 w-12 h-12 bg-gray-900/90 backdrop-blur rounded-full flex items-center justify-center border-2 border-white/20"
+            >
+              <div class="text-center">
+                <div :class="['text-xs font-bold', ratingColor]">{{ ratingPercent }}%</div>
               </div>
             </div>
-            
-            <div class="bg-white/5 backdrop-blur rounded-lg p-3 border border-white/10">
-              <div class="flex items-center gap-2 text-pink-400 mb-1">
-                <i class="pi pi-heart"></i>
-                <span class="font-semibold">Популярность</span>
+          </div>
+
+          <!-- Movie Info -->
+          <div class="flex-1 min-w-0">
+            <!-- Title -->
+            <h2
+              class="text-2xl font-bold text-white mb-2 line-clamp-2 group-hover:text-blue-300 transition-colors duration-300"
+            >
+              {{ movie.title }}
+            </h2>
+
+            <!-- Release Date & Language -->
+            <div class="flex items-center gap-4 mb-3 text-gray-400 text-sm">
+              <div class="flex items-center gap-1">
+                <i class="pi pi-calendar text-blue-400"></i>
+                <span>{{ formatDate }}</span>
               </div>
-              <div class="text-white text-lg font-bold">
-                {{ Math.round(movie.popularity || 0) }}
+              <div class="flex items-center gap-1">
+                <i class="pi pi-globe text-green-400"></i>
+                <span class="uppercase">{{ movie.original_language }}</span>
+              </div>
+            </div>
+
+            <!-- Genres -->
+            <div class="flex flex-wrap gap-2 mb-4">
+              <span
+                v-for="genre in genresText.split(', ')"
+                :key="genre"
+                class="px-3 py-1 bg-white/10 backdrop-blur rounded-full text-xs text-white/80 border border-white/20"
+              >
+                {{ genre }}
+              </span>
+            </div>
+
+            <!-- Stats -->
+            <div class="grid grid-cols-2 gap-4 text-sm">
+              <div class="bg-white/5 backdrop-blur rounded-lg p-3 border border-white/10">
+                <div class="flex items-center gap-2 text-yellow-400 mb-1">
+                  <i class="pi pi-star-fill"></i>
+                  <span class="font-semibold">Рейтинг</span>
+                </div>
+                <div class="text-white text-lg font-bold">
+                  {{ movie.vote_average?.toFixed(1) || 'N/A' }} / 10
+                </div>
+              </div>
+
+              <div class="bg-white/5 backdrop-blur rounded-lg p-3 border border-white/10">
+                <div class="flex items-center gap-2 text-pink-400 mb-1">
+                  <i class="pi pi-heart"></i>
+                  <span class="font-semibold">Популярность</span>
+                </div>
+                <div class="text-white text-lg font-bold">
+                  {{ Math.round(movie.popularity || 0) }}
+                </div>
               </div>
             </div>
           </div>
         </div>
-      </div>
 
-      <!-- Description -->
-      <div class="mb-6">
-        <p class="text-gray-300 text-sm leading-relaxed line-clamp-3 group-hover:line-clamp-none transition-all duration-300">
-          {{ movie.overview || 'Описание недоступно' }}
-        </p>
-      </div>
-
-      <!-- Action Buttons -->
-      <div class="flex items-center justify-between">
-        <div class="flex gap-3">
-          <!-- Add to Collection Button -->
-          <button
-            @click="toggleMovie(movie)"
-            :disabled="isLoading"
-            :class="[
-              'flex items-center gap-2 px-6 py-3 rounded-xl font-semibold transition-all duration-300 shadow-lg',
-              'hover:scale-105 hover:shadow-xl active:scale-95',
-              movie.isAdd 
-                ? 'bg-gradient-to-r from-red-500 to-pink-500 text-white hover:from-red-600 hover:to-pink-600' 
-                : 'bg-gradient-to-r from-blue-500 to-purple-500 text-white hover:from-blue-600 hover:to-purple-600',
-              isLoading ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'
-            ]"
+        <!-- Description -->
+        <div class="mb-6">
+          <p
+            class="text-gray-300 text-sm leading-relaxed line-clamp-3 group-hover:line-clamp-none transition-all duration-300"
           >
-            <i v-if="!isLoading" :class="[
-              'pi transition-transform duration-300',
-              movie.isAdd ? 'pi-heart-fill text-white' : 'pi-heart',
-              isHovered ? 'scale-110' : ''
-            ]"></i>
-            <i v-else class="pi pi-spin pi-spinner"></i>
-            <span>{{ isLoading ? 'Загрузка...' : (movie.isAdd ? 'В коллекции' : 'Добавить') }}</span>
-          </button>
-
-          <!-- Watch Trailer Button -->
-          <button class="flex items-center gap-2 px-6 py-3 bg-white/10 backdrop-blur text-white rounded-xl font-semibold hover:bg-white/20 transition-all duration-300 border border-white/20 hover:scale-105 shadow-lg">
-            <i class="pi pi-play"></i>
-            <span>Трейлер</span>
-          </button>
+            {{ movie.overview || 'Описание недоступно' }}
+          </p>
         </div>
 
-        <!-- More Options -->
-        <div class="flex items-center gap-2">
-          <button class="w-12 h-12 bg-white/10 backdrop-blur text-white rounded-xl hover:bg-white/20 transition-all duration-300 border border-white/20 hover:scale-105">
-            <i class="pi pi-share-alt"></i>
-          </button>
-          <button class="w-12 h-12 bg-white/10 backdrop-blur text-white rounded-xl hover:bg-white/20 transition-all duration-300 border border-white/20 hover:scale-105">
-            <i class="pi pi-ellipsis-v"></i>
-          </button>
+        <!-- Action Buttons -->
+        <div class="flex items-center justify-between">
+          <div class="flex gap-3">
+            <!-- Add to Collection Button -->
+            <button
+              @click="toggleMovie(movie)"
+              :disabled="isLoading"
+              :class="[
+                'flex items-center gap-2 px-6 py-3 rounded-xl font-semibold transition-all duration-300 shadow-lg',
+                'hover:scale-105 hover:shadow-xl active:scale-95',
+                movie.isAdd
+                  ? 'bg-gradient-to-r from-red-500 to-pink-500 text-white hover:from-red-600 hover:to-pink-600'
+                  : 'bg-gradient-to-r from-blue-500 to-purple-500 text-white hover:from-blue-600 hover:to-purple-600',
+                isLoading ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer',
+              ]"
+            >
+              <i
+                v-if="!isLoading"
+                :class="[
+                  'pi transition-transform duration-300',
+                  movie.isAdd ? 'pi-heart-fill text-white' : 'pi-heart',
+                  isHovered ? 'scale-110' : '',
+                ]"
+              ></i>
+              <i v-else class="pi pi-spin pi-spinner"></i>
+              <span>{{
+                isLoading ? 'Загрузка...' : movie.isAdd ? 'В коллекции' : 'Добавить'
+              }}</span>
+            </button>
+
+            <!-- Watch Trailer Button -->
+            <button
+              @click="watchTrailer(movie.id.toString())"
+              class="flex items-center gap-2 px-6 py-3 bg-white/10 backdrop-blur text-white rounded-xl font-semibold hover:bg-white/20 transition-all duration-300 border border-white/20 hover:scale-105 shadow-lg"
+            >
+              <i class="pi pi-play"></i>
+              <span>Смотреть</span>
+            </button>
+
+            <button
+              @click="openModal"
+              class="w-12 h-12 bg-white/10 backdrop-blur text-white rounded-xl hover:bg-white/20 transition-all duration-300 border border-white/20 hover:scale-105"
+            >
+              <i class="pi pi-ellipsis-v"></i>
+            </button>
+          </div>
+
+          <!-- More Options -->
         </div>
       </div>
-    </div>
 
-    <!-- Hover Glow Effect -->
-    <div class="absolute inset-0 rounded-2xl bg-gradient-to-r from-blue-500/0 via-purple-500/0 to-pink-500/0 group-hover:from-blue-500/20 group-hover:via-purple-500/20 group-hover:to-pink-500/20 transition-all duration-500 pointer-events-none"></div>
-    
-    <!-- Border Glow -->
-    <div class="absolute inset-0 rounded-2xl border border-white/10 group-hover:border-white/30 transition-all duration-500 pointer-events-none"></div>
-  </div>
+      <!-- Hover Glow Effect -->
+      <div
+        class="absolute inset-0 rounded-2xl bg-gradient-to-r from-blue-500/0 via-purple-500/0 to-pink-500/0 group-hover:from-blue-500/20 group-hover:via-purple-500/20 group-hover:to-pink-500/20 transition-all duration-500 pointer-events-none"
+      ></div>
+
+      <!-- Border Glow -->
+      <div
+        class="absolute inset-0 rounded-2xl border border-white/10 group-hover:border-white/30 transition-all duration-500 pointer-events-none"
+      ></div>
+    </div>
+  </main>
 </template>
 
 <style scoped>
