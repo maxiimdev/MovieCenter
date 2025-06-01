@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import type { Movie } from '@/types/Movie'
 import { GENRES } from '@/constants/genres'
 import { addMovieToCollection, deleteMovieFromCollection } from '@/api/firebase'
@@ -48,7 +48,7 @@ const ratingPercent = computed(() => {
 
 const ratingColor = computed(() => {
   const score = props.movie.vote_average || 0
-  if (score >= 8) return 'text-green-400'
+  if (score >= 7) return 'text-green-400'
   if (score >= 6) return 'text-yellow-400'
   return 'text-red-400'
 })
@@ -70,12 +70,6 @@ const shortOverview = computed(() => {
     : props.movie.overview
 })
 
-// Обработчики событий
-const handleCardClick = () => {
-  // Навигация к детальной странице фильма
-  console.log('Переход к фильму:', props.movie.id)
-}
-
 const watchTrailer = async (movieId: string) => {
   try {
     const trailerUrl = await moviedbService.getMovieTrailer(movieId)
@@ -94,6 +88,8 @@ const watchTrailer = async (movieId: string) => {
 
 const toggleMovie = async (movie: Movie) => {
   if (isLoading.value) return
+  movieStore.updateMoviesStatusLocal()
+
 
   isLoading.value = true
 
@@ -112,6 +108,10 @@ const toggleMovie = async (movie: Movie) => {
     isLoading.value = false
   }
 }
+
+onMounted(async () => {
+  await movieStore.loadMoviesCollection()
+})
 </script>
 
 <template>
@@ -146,12 +146,12 @@ const toggleMovie = async (movie: Movie) => {
         class="absolute inset-0 bg-opacity-0 group-hover:bg-opacity-70 transition-all duration-300 flex items-start py-5"
       >
         <div
-          class="opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col  gap-2 p-2"
+          class="opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col gap-2 p-2"
         >
           <!-- Кнопка просмотра трейлера -->
           <button
             @click.stop="watchTrailer(movie.id.toString())"
-            class="bg-white text-black px-4 py-2 rounded-full font-semibold hover:bg-gray-200 transition-colors duration-200 flex items-center space-x-2"
+            class="bg-white cursor-pointer text-black px-4 py-2 rounded-full font-semibold hover:bg-gray-200 transition-colors duration-200 flex items-center space-x-2"
           >
             <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
               <path
@@ -197,8 +197,7 @@ const toggleMovie = async (movie: Movie) => {
           <!-- кнопка дополнительно -->
           <button
             @click.stop="openModal"
-            class="bg-gray-300 text-black px-4 py-2 rounded-full font-semibold hover:bg-gray-200 transition-colors duration-200 flex items-center space-x-2"
-           
+            class="bg-gray-300 cursor-pointer text-black px-4 py-2 rounded-full font-semibold hover:bg-gray-200 transition-colors duration-200 flex items-center space-x-2"
           >
             <i class="pi pi-ellipsis-v"></i>
           </button>
@@ -207,12 +206,11 @@ const toggleMovie = async (movie: Movie) => {
     </div>
 
     <!-- Информация о фильме -->
-    <div class="p-4 min-h-56">
+    <div class="p-4 min-h-56 cursor-pointer" @click="openModal">
       <!-- Название и год -->
       <div class="mb-3">
         <h3
           class="text-white font-bold text-lg leading-tight mb-1 line-clamp-2 group-hover:text-blue-400 transition-colors duration-200 cursor-pointer"
-          @click="handleCardClick"
         >
           {{ movie.title }}
         </h3>

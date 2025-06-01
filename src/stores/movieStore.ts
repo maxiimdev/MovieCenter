@@ -1,30 +1,12 @@
 import { getMoviesFromCollection } from '@/api/firebase'
-import { type MovieGenres, type Movie } from '@/types/Movie'
+import { type Movie } from '@/types/Movie'
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
-import { GENRES } from '@/constants/genres'
 
 export const useMovieStore = defineStore('movie', () => {
   const movies = ref<Movie[]>()
   const moviesCollection = ref<Movie[]>([])
   const popularMovies = ref<Movie[]>([])
-  const movieGenres = ref<MovieGenres[]>([])
-
-  // Инициализируем movieGenres с жанрами из констант
-  Object.entries(GENRES).forEach(([id, name]) => {
-    movieGenres.value.push({
-      id: id,
-      name: name,
-      movies: []
-    })
-  })
-
-  const getMoviesGenres = () => {
-    console.log(movieGenres.value)
-  }
-
-
-
 
   const updateMoviesStatusLocal = () => {
     // Проверяем, есть ли фильмы в movies или popularMovies
@@ -71,6 +53,5 @@ export const useMovieStore = defineStore('movie', () => {
     popularMovies,
     updateMoviesStatusLocal,
     loadMoviesCollection,
-    getMoviesGenres
   }
 })

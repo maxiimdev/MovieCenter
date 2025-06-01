@@ -76,4 +76,21 @@ export async function deleteMovieFromCollection(movie: Movie) {
   await deleteDoc(movieRef)
 }
 
+export async function getMoviesByGenre(genreId: number): Promise<Movie[]> {
+  const user = auth.currentUser
+  if (!user) return []
 
+  const moviesRef = collection(db, 'users', user.uid, 'movies')
+  const q = query(moviesRef, orderBy('createdAt', 'desc'))
+  const querySnapshot = await getDocs(q)
+
+  const movies: Movie[] = []
+  querySnapshot.forEach((doc) => {
+    const movieData = doc.data() as Movie
+    if (movieData.genre_ids && movieData.genre_ids.includes(genreId)) {
+      movies.push(movieData)
+    }
+  })
+
+  return movies
+}

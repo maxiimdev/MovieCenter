@@ -24,7 +24,6 @@ const progressInterval = ref<number | null>(null)
 const isLoading = ref(false)
 const isOpen = ref(false)
 const modalMovie = ref<Movie | null>(null)
-const genres = ref([])
 
 const watchTrailer = async (movieId: string) => {
   try {
