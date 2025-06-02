@@ -119,12 +119,13 @@ onMounted(async () => {
     <AppModal :is-open="isOpen" :movie="movie" @close="closeModal" />
   </Teleport>
   <div
-    class="group relative bg-gradient-to-br from-gray-900 to-gray-800 rounded-xl overflow-hidden shadow-lg hover:shadow-2xl transform hover:scale-105 transition-all duration-300 border border-gray-700 hover:border-gray-600"
+    class="group relative cursor-pointer bg-gradient-to-br from-gray-900 to-gray-800 rounded-xl overflow-hidden shadow-lg hover:shadow-2xl transform hover:scale-105 transition-all duration-300 border border-gray-700 hover:border-gray-600"
     @mouseenter="isHovered = true"
     @mouseleave="isHovered = false"
+    @click="openModal"
   >
     <!-- Постер фильма -->
-    <div class="relative aspect-[2/3] overflow-hidden">
+    <div class="relative aspect-[2/3] ">
       <img
         :src="posterUrl"
         :alt="movie.title"
@@ -206,7 +207,7 @@ onMounted(async () => {
     </div>
 
     <!-- Информация о фильме -->
-    <div class="p-4 min-h-56 cursor-pointer" @click="openModal">
+    <div class="p-4 min-h-56 cursor-pointer" >
       <!-- Название и год -->
       <div class="mb-3">
         <h3

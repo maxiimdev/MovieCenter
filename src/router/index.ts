@@ -69,6 +69,13 @@ const routes = [
     component: () => import('../views/ProfileView.vue'),
     beforeEnter: checkAuth,
   },
+  {
+    path: '/genre/:id',
+    name: 'Genre',
+    component: () => import('../views/GenreView.vue'),
+    beforeEnter: checkAuth,
+  },
+
 ]
 
 const router = createRouter({

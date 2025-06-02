@@ -198,7 +198,7 @@ const scrollToGenre = (genreId: string) => {
                   <GenreMovieCard :movie="movie" />
                 </div>
                 <p class="pr-10 flex items-end cursor-pointer">
-                  <RouterLink to="/search">...Искать все</RouterLink>
+                  <RouterLink :to="`/genre/${genre.id}`">...Смотреть все</RouterLink>
                 </p>
               </div>
               <div

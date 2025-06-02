@@ -126,7 +126,8 @@ onMounted(async () => {
         </div>
         <div class="flex flex-wrap justify-center gap-3">
           <button 
-            v-for="genre in ['Боевик', 'Комедия', 'Драма', 'Фантастика', 'Ужасы', 'Романтика']" 
+            v-for="genre in ['Боевик', 'Комедия', 'Драма', 'Фантастика', 'Ужасы', 'Романтика']"
+            
             :key="genre"
             @click="searchQuery = genre; searchMovies()"
             class="px-6 py-3 bg-white/10 backdrop-blur-sm border border-white/20 rounded-full text-white hover:bg-white/20 transition-all duration-300 transform hover:scale-105"

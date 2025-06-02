@@ -20,11 +20,11 @@ export const moviedbService = {
   },
 
   // Получить фильмы по жанру
-  async getMoviesByGenre(genreId: number): Promise<Movie[]> {
+  async getMoviesByGenre(genreId: number, page: number = 1): Promise<Movie[]> {
     const response = await tmdb.get('/discover/movie', {
       params: {
         with_genres: genreId,
-       
+        page,
       },
     })
     return response.data.results
@@ -51,12 +51,12 @@ export const moviedbService = {
       // Делаем запрос напрямую через axios без предустановленных параметров языка
       const response = await axios.get(`${BASE_URL}/movie/${movieId}/videos`, {
         params: {
-          api_key: API_KEY
-        }
+          api_key: API_KEY,
+        },
       })
-      
+
       console.log('Ответ API для фильма', movieId, ':', response.data)
-      
+
       // Проверяем, есть ли результаты
       const videos = response.data.results
       if (!videos || videos.length === 0) {
@@ -69,11 +69,9 @@ export const moviedbService = {
 
       // Ищем трейлеры, тизеры или клипы на YouTube в порядке приоритета
       const priorities = ['Trailer', 'Teaser', 'Clip']
-      
+
       for (const type of priorities) {
-        const video = videos.find((v: any) => 
-          v.site === 'YouTube' && v.type === type
-        )
+        const video = videos.find((v: any) => v.site === 'YouTube' && v.type === type)
         if (video && video.key) {
           const youtubeUrl = `https://www.youtube.com/watch?v=${video.key}`
           console.log(`Найден ${type} для фильма:`, youtubeUrl)
@@ -94,6 +92,5 @@ export const moviedbService = {
       console.error('Ошибка при получении видео:', error)
       return null
     }
-  }
-
+  },
 }
