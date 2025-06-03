@@ -52,12 +52,6 @@ const routes = [
     beforeEnter: checkAuth,
   },
   {
-    path: '/messages',
-    name: 'Message',
-    component: () => import('../views/MessageView.vue'),
-    beforeEnter: checkAuth,
-  },
-  {
     path: '/auth',
     name: 'Auth',
     component: () => import('../views/AuthView.vue'),
@@ -75,7 +69,6 @@ const routes = [
     component: () => import('../views/GenreView.vue'),
     beforeEnter: checkAuth,
   },
-
 ]
 
 const router = createRouter({

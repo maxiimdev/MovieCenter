@@ -5,6 +5,7 @@ import type { Movie } from '@/types/Movie'
 import { useMovieStore } from '@/stores/movieStore'
 import AppGridMovie from '@/components/layout/AppGridMovie.vue'
 import AppLoader from '@/components/common/AppLoader.vue'
+import { GENRES } from '@/constants/genres'
 
 const movieStore = useMovieStore()
 const searchQuery = ref('')
@@ -22,7 +23,7 @@ watch(
 
 async function searchMovies() {
   if (searchQuery.value.length < 3) return
-  
+
   try {
     isLoading.value = true
     hasSearched.value = true
@@ -44,18 +45,30 @@ onMounted(async () => {
 </script>
 
 <template>
-  <main class="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 relative overflow-hidden">
+  <main
+    class="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 relative overflow-hidden"
+  >
     <!-- Фоновые декоративные элементы -->
-    
+
     <!-- Анимированные фоновые круги -->
-    <div class="absolute top-20 left-10 w-72 h-72 bg-purple-500/10 rounded-full blur-3xl animate-pulse"></div>
-    <div class="absolute bottom-20 right-10 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl animate-pulse" style="animation-delay: 2s;"></div>
-    <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-80 h-80 bg-pink-500/10 rounded-full blur-3xl animate-pulse" style="animation-delay: 4s;"></div>
+    <div
+      class="absolute top-20 left-10 w-72 h-72 bg-purple-500/10 rounded-full blur-3xl animate-pulse"
+    ></div>
+    <div
+      class="absolute bottom-20 right-10 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl animate-pulse"
+      style="animation-delay: 2s"
+    ></div>
+    <div
+      class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-80 h-80 bg-pink-500/10 rounded-full blur-3xl animate-pulse"
+      style="animation-delay: 4s"
+    ></div>
 
     <div class="container mx-auto px-6 py-12 relative z-10">
       <!-- Заголовок страницы -->
       <div class="text-center mb-12">
-        <h1 class="text-5xl md:text-6xl font-bold mb-4 bg-gradient-to-r from-purple-400 via-pink-400 to-blue-400 bg-clip-text text-transparent">
+        <h1
+          class="text-5xl md:text-6xl font-bold mb-4 bg-gradient-to-r from-purple-400 via-pink-400 to-blue-400 bg-clip-text text-transparent"
+        >
           Поиск Фильмов
         </h1>
         <p class="text-xl text-gray-300 max-w-2xl mx-auto">
@@ -68,16 +81,30 @@ onMounted(async () => {
         <form @submit.prevent="searchMovies" class="relative">
           <div class="relative group">
             <!-- Фоновый эффект для поля ввода -->
-            <div class="absolute inset-0 bg-gradient-to-r from-purple-500/20 to-pink-500/20 rounded-2xl blur-xl group-hover:blur-2xl transition-all duration-300"></div>
-            
-            <div class="relative flex items-center bg-white/10 backdrop-blur-xl border border-white/20 rounded-2xl overflow-hidden shadow-2xl">
+            <div
+              class="absolute inset-0 bg-gradient-to-r from-purple-500/20 to-pink-500/20 rounded-2xl blur-xl group-hover:blur-2xl transition-all duration-300"
+            ></div>
+
+            <div
+              class="relative flex items-center bg-white/10 backdrop-blur-xl border border-white/20 rounded-2xl overflow-hidden shadow-2xl"
+            >
               <!-- Иконка поиска -->
               <div class="pl-6 pr-4 py-6">
-                <svg class="w-6 h-6 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                <svg
+                  class="w-6 h-6 text-gray-300"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+                  ></path>
                 </svg>
               </div>
-              
+
               <!-- Поле ввода -->
               <input
                 v-model="searchQuery"
@@ -86,7 +113,7 @@ onMounted(async () => {
                 class="flex-1 bg-transparent text-white placeholder-gray-400 text-lg py-6 pr-4 focus:outline-none"
                 minlength="3"
               />
-              
+
               <!-- Кнопка поиска -->
               <button
                 type="submit"
@@ -96,13 +123,29 @@ onMounted(async () => {
                 <span v-if="!isLoading" class="flex items-center gap-2">
                   <span>Поиск</span>
                   <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5-5 5M6 12h12"></path>
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M13 7l5 5-5 5M6 12h12"
+                    ></path>
                   </svg>
                 </span>
                 <span v-else class="flex items-center gap-2">
                   <svg class="animate-spin w-5 h-5" fill="none" viewBox="0 0 24 24">
-                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    <circle
+                      class="opacity-25"
+                      cx="12"
+                      cy="12"
+                      r="10"
+                      stroke="currentColor"
+                      stroke-width="4"
+                    ></circle>
+                    <path
+                      class="opacity-75"
+                      fill="currentColor"
+                      d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                    ></path>
                   </svg>
                   <span>Поиск...</span>
                 </span>
@@ -113,9 +156,7 @@ onMounted(async () => {
 
         <!-- Подсказка -->
         <div class="text-center mt-4">
-          <p class="text-gray-400 text-sm">
-            Введите минимум 3 символа для начала поиска
-          </p>
+          <p class="text-gray-400 text-sm">Введите минимум 3 символа для начала поиска</p>
         </div>
       </div>
 
@@ -125,14 +166,12 @@ onMounted(async () => {
           <h3 class="text-xl font-semibold text-white mb-2">Популярные жанры</h3>
         </div>
         <div class="flex flex-wrap justify-center gap-3">
-          <button 
-            v-for="genre in ['Боевик', 'Комедия', 'Драма', 'Фантастика', 'Ужасы', 'Романтика']"
-            
-            :key="genre"
-            @click="searchQuery = genre; searchMovies()"
+          <button
+            v-for="[id, genre] in Object.entries(GENRES).slice(0, 7)"
+            :key="id"
             class="px-6 py-3 bg-white/10 backdrop-blur-sm border border-white/20 rounded-full text-white hover:bg-white/20 transition-all duration-300 transform hover:scale-105"
           >
-            {{ genre }}
+            <RouterLink :to="`/genre/${id}`">{{ genre }}</RouterLink>
           </button>
         </div>
       </div>
@@ -140,8 +179,11 @@ onMounted(async () => {
       <!-- Результаты поиска -->
       <div class="relative" v-if="movieStore.movies">
         <!-- Фон для результатов -->
-        <div v-if="hasSearched" class="absolute inset-0 bg-white/5 backdrop-blur-sm rounded-3xl -m-8"></div>
-        
+        <div
+          v-if="hasSearched"
+          class="absolute inset-0 bg-white/5 backdrop-blur-sm rounded-3xl -m-8"
+        ></div>
+
         <div class="relative z-10">
           <!-- Заголовок результатов -->
           <div v-if="hasSearched && !isLoading" class="text-center mb-8">
@@ -149,15 +191,17 @@ onMounted(async () => {
               Результаты поиска
               <span v-if="searchQuery" class="text-purple-400">"{{ searchQuery }}"</span>
             </h2>
-            <p class="text-gray-400">
-              Найдено: {{ movieStore.movies?.length || 0 }} фильмов
-            </p>
+            <p class="text-gray-400">Найдено: {{ movieStore.movies?.length || 0 }} фильмов</p>
           </div>
 
           <!-- Компонент с результатами -->
           <AppGridMovie
             :movies="movieStore.movies || []"
-            :emptyMessage="hasSearched ? 'По вашему запросу ничего не найдено' : 'Введите запрос для поиска фильмов'"
+            :emptyMessage="
+              hasSearched
+                ? 'По вашему запросу ничего не найдено'
+                : 'Введите запрос для поиска фильмов'
+            "
             :showSearchLink="false"
             :isLoading="isLoading"
           />
@@ -173,7 +217,8 @@ onMounted(async () => {
 <style scoped>
 /* Дополнительные анимации */
 @keyframes float {
-  0%, 100% {
+  0%,
+  100% {
     transform: translateY(0px);
   }
   50% {

@@ -197,9 +197,28 @@ const scrollToGenre = (genreId: string) => {
                 >
                   <GenreMovieCard :movie="movie" />
                 </div>
-                <p class="pr-10 flex items-end cursor-pointer">
-                  <RouterLink :to="`/genre/${genre.id}`">...Смотреть все</RouterLink>
-                </p>
+                <div
+                  class="flex-none w-16 flex items-center justify-center scroll-snap-align-start mr-10"
+                >
+                  <RouterLink
+                    :to="`/genre/${genre.id}`"
+                    class="flex items-center justify-center w-12 h-12 rounded-full bg-gray-800 border border-gray-600 hover:border-blue-500 hover:bg-blue-500/20 transition-all duration-300 group"
+                  >
+                    <svg
+                      class="w-6 h-6 text-gray-400 group-hover:text-blue-400 group-hover:translate-x-0.5 transition-all duration-300"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M9 5l7 7-7 7"
+                      />
+                    </svg>
+                  </RouterLink>
+                </div>
               </div>
               <div
                 class="absolute top-0 right-0 w-12 h-full bg-gradient-to-l from-gray-900 to-transparent pointer-events-none hidden sm:block"

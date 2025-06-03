@@ -2,7 +2,7 @@
 import { moviedbService } from '@/api/moviedb'
 import AppGenreCard from '@/components/layout/AppGenreCard.vue'
 import type { Movie } from '@/types/Movie'
-import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { GENRES } from '@/constants/genres'
 import { useMovieStore } from '@/stores/movieStore'
@@ -29,6 +29,13 @@ const genreName = computed(() => {
   return GENRES[genreId.value] || 'Неизвестный жанр'
 })
 
+// ВАЖНО: Отслеживаем изменения genreId для перезагрузки данных
+watch(genreId, (newGenreId, oldGenreId) => {
+  if (newGenreId !== oldGenreId) {
+    loadMovies()
+  }
+}, { immediate: false })
+
 // Обработчик прокрутки
 const handleScroll = () => {
   showScrollToTop.value = window.scrollY > 300 // Показываем кнопку, если прокрутка > 300px
@@ -38,10 +45,6 @@ const handleScroll = () => {
 const scrollToTop = () => {
   window.scrollTo({ top: 0, behavior: 'smooth' })
 }
-
-
-
-
 
 // Функция для проверки прокрутки и подгрузки следующей страницы
 const handleScrollPage = () => {
@@ -66,6 +69,9 @@ const loadMovies = async () => {
     movies.value = []
     currentApiPage.value = 1
     hasMoreMovies.value = true
+
+    // Прокручиваем к началу страницы при смене жанра
+    window.scrollTo({ top: 0, behavior: 'smooth' })
 
     // Загружаем первую страницу фильмов
     await loadMoreMovies()
@@ -108,9 +114,7 @@ const loadMoreMovies = async (num: number = 0) => {
     currentApiPage.value++
 
     // Проверяем, есть ли еще фильмы (если пришло меньше 20, значит это последняя страница)
-    if (fetchedMovies.length < 20) {
-      hasMoreMovies.value = false
-    }
+    
   } catch (err) {
     console.error('Ошибка при загрузке дополнительных фильмов:', err)
     // Не показываем ошибку для дополнительной загрузки, просто логируем
@@ -118,9 +122,6 @@ const loadMoreMovies = async (num: number = 0) => {
     loadingMore.value = false
   }
 }
-
-
-
 
 // Возврат назад
 const goBack = () => {
@@ -141,7 +142,6 @@ onMounted(() => {
 onUnmounted(() => {
   window.removeEventListener('scroll', handleScroll)
   window.removeEventListener('scroll', handleScrollPage)
-
 })
 </script>
 
@@ -244,37 +244,7 @@ onUnmounted(() => {
           </div>
         </div>
 
-        <!-- Кнопка "Показать еще" -->
-        <div v-if="hasMoreMovies || loadingMore" class="flex justify-center mb-8">
-          <button
-            v-if="!loadingMore"
-            @click="loadMoreMovies(1)"
-            class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-8 rounded-lg transition-all duration-200 transform hover:scale-105 flex items-center space-x-2"
-          >
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M19 9l-7 7-7-7"
-              />
-            </svg>
-            <span>Показать еще</span>
-          </button>
-
-          <!-- Индикатор загрузки дополнительных фильмов -->
-          <div v-else class="flex flex-col items-center space-y-3">
-            <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500"></div>
-            <p class="text-gray-400 text-sm">Загружаем еще фильмы...</p>
-          </div>
-        </div>
-
-        <!-- Сообщение о том, что все фильмы загружены -->
-        <div v-if="!hasMoreMovies && !loading && movies.length > 0" class="text-center py-8">
-          <div class="text-4xl mb-4">🎬</div>
-          <p class="text-gray-400">Все фильмы жанра "{{ genreName }}" загружены</p>
-          <p class="text-gray-500 text-sm mt-2">Всего найдено: {{ movies.length }} фильмов</p>
-        </div>
+        
       </div>
     </div>
   </div>

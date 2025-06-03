@@ -90,7 +90,6 @@ const toggleMovie = async (movie: Movie) => {
   if (isLoading.value) return
   movieStore.updateMoviesStatusLocal()
 
-
   isLoading.value = true
 
   try {
@@ -125,13 +124,8 @@ onMounted(async () => {
     @click="openModal"
   >
     <!-- Постер фильма -->
-    <div class="relative aspect-[2/3] ">
-      <img
-        :src="posterUrl"
-        :alt="movie.title"
-        class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110"
-        loading="lazy"
-      />
+    <div class="relative aspect-[2/3]">
+      <img :src="posterUrl" :alt="movie.title" class="w-full h-full object-cover" loading="lazy" />
 
       <!-- Рейтинг -->
       <div
@@ -207,7 +201,7 @@ onMounted(async () => {
     </div>
 
     <!-- Информация о фильме -->
-    <div class="p-4 min-h-56 cursor-pointer" >
+    <div class="p-4 min-h-56 cursor-pointer">
       <!-- Название и год -->
       <div class="mb-3">
         <h3
