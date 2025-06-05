@@ -121,7 +121,7 @@ const formatDate = computed(() => {
 
   <main>
     <div
-      class="group relative bg-gradient-to-br from-gray-900 to-gray-800 rounded-2xl overflow-hidden shadow-2xl hover:shadow-3xl transition-all duration-500 hover:scale-[1.02] hover:-translate-y-2 w-full max-w-4xl mx-auto"
+      class="group relative bg-gradient-to-br from-gray-900 to-gray-800 rounded-2xl overflow-hidden shadow-2xl hover:shadow-3xl transition-all duration-500 hover:scale-[1.02] hover:-translate-y-2 w-full max-w-7xl mx-auto"
     >
       <!-- Background Image with Overlay -->
       <div
