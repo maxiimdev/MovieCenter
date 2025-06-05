@@ -218,17 +218,17 @@ onMounted(async () => {
 
         <!-- Основная информация -->
         <div
-          class="backdrop-blur-lg bg-white/10 rounded-3xl shadow-2xl p-8 border border-white/20 hover:shadow-purple-500/20 transition-all duration-500"
+          class="backdrop-blur-lg bg-white/10 rounded-3xl shadow-2xl sm:p-8 p-5 border border-white/20 hover:shadow-purple-500/20 transition-all duration-500"
         >
-          <div class="flex items-center gap-6 mb-8">
+          <div class="flex items-center gap-10 mb-8">
             <div
-              class="w-20 h-20 bg-gradient-to-r from-pink-500 via-purple-500 to-indigo-500 rounded-2xl flex items-center justify-center shadow-lg"
+              class="min-w-14 max-w-20 min-h-16 max-h-20 bg-gradient-to-r from-pink-500 via-purple-500 to-indigo-500 rounded-2xl flex items-center justify-center shadow-lg"
             >
               <i class="pi pi-user text-white text-3xl"></i>
             </div>
             <div>
               <h2 class="text-3xl font-bold text-white mb-2">Пользователь</h2>
-              <p class="text-purple-200 text-lg">{{ userStore.userId }}</p>
+              <p class="text-purple-200 text-lg truncate max-w-52">{{ userStore.userId }}</p>
             </div>
           </div>
 
@@ -287,7 +287,7 @@ onMounted(async () => {
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
           <!-- Общая статистика -->
           <div
-            class="backdrop-blur-lg bg-white/10 rounded-3xl shadow-2xl p-8 border border-white/20 hover:shadow-pink-500/20 transition-all duration-500"
+            class="backdrop-blur-lg bg-white/10 rounded-3xl shadow-2xl sm:p-8 p-5 border border-white/20 hover:shadow-pink-500/20 transition-all duration-500"
           >
             <div class="flex items-center gap-4 mb-8">
               <i class="pi pi-chart-bar text-pink-400 text-3xl"></i>
@@ -337,7 +337,7 @@ onMounted(async () => {
 
           <!-- Топ жанров -->
           <div
-            class="backdrop-blur-lg bg-white/10 rounded-3xl shadow-2xl p-8 border border-white/20 hover:shadow-indigo-500/20 transition-all duration-500"
+            class="backdrop-blur-lg bg-white/10 rounded-3xl shadow-2xl sm:p-8 p-4 border border-white/20 hover:shadow-indigo-500/20 transition-all duration-500"
           >
             <div class="flex items-center gap-4 mb-8">
               <i class="pi pi-list text-indigo-400 text-3xl"></i>
@@ -353,10 +353,10 @@ onMounted(async () => {
               <div
                 v-for="(genre, index) in topGenres"
                 :key="genre.name"
-                class="backdrop-blur-md bg-gradient-to-r from-indigo-500/20 to-purple-500/20 rounded-xl p-4 border border-indigo-300/30 hover:border-indigo-300/50 transition-all duration-300 hover:scale-105"
+                class="backdrop-blur-md bg-gradient-to-r from-indigo-500/20 to-purple-500/20 rounded-xl sm:p-4 p-2 border border-indigo-300/30 hover:border-indigo-300/50 transition-all duration-300 hover:scale-105"
               >
                 <div class="flex items-center justify-between">
-                  <div class="flex items-center gap-4">
+                  <div class="flex items-center sm:gap-4 gap-2">
                     <div
                       class="w-10 h-10 bg-gradient-to-r from-indigo-500 to-purple-500 rounded-full flex items-center justify-center text-white text-sm font-bold shadow-lg"
                     >
@@ -384,7 +384,7 @@ onMounted(async () => {
 
         <!-- Достижения -->
         <div
-          class="backdrop-blur-lg bg-white/10 rounded-3xl shadow-2xl p-8 border border-white/20 hover:shadow-amber-500/20 transition-all duration-500"
+          class="backdrop-blur-lg bg-white/10 rounded-3xl shadow-2xl sm:p-8 p-5 border border-white/20 hover:shadow-amber-500/20 transition-all duration-500"
         >
           <div class="flex items-center gap-4 mb-8">
             <i class="pi pi-trophy text-amber-400 text-3xl"></i>
