@@ -233,7 +233,7 @@ onUnmounted(() => {
               <span
                 class="text-xl font-bold bg-gradient-to-r from-red-400 to-purple-400 bg-clip-text text-transparent"
               >
-                MovieCenter
+              SigmaMovie
               </span>
             </div>
             <p class="text-gray-400 mb-4 max-w-md">
@@ -287,7 +287,7 @@ onUnmounted(() => {
         <div
           class="border-t border-gray-800 pt-8 flex flex-col md:flex-row justify-between items-center"
         >
-          <p class="text-gray-400 text-sm">© 2025 MovieCenter. Все права защищены.</p>
+          <p class="text-gray-400 text-sm">© 2025 SigmaMovie. Все права защищены.</p>
           <div class="flex space-x-6 mt-4 md:mt-0">
             <a href="#" class="text-gray-400 hover:text-white text-sm transition-colors"
               >Политика конфиденциальности</a
