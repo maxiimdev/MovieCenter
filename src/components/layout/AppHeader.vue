@@ -38,14 +38,22 @@ const handleScroll = () => {
 
 const toggleMobileMenu = () => {
   isMobileMenuOpen.value = !isMobileMenuOpen.value
+  // Блокируем скролл при открытом меню
+  if (isMobileMenuOpen.value) {
+    document.body.style.overflow = 'hidden'
+  } else {
+    document.body.style.overflow = 'unset'
+  }
 }
 
 const closeMobileMenu = () => {
   isMobileMenuOpen.value = false
+  document.body.style.overflow = 'unset'
 }
 
 const toggleGenresDropdown = () => {
   isGenresDropdownOpen.value = !isGenresDropdownOpen.value
+  console.log('change genres dropdown state:', isGenresDropdownOpen.value)
 }
 
 const closeGenresDropdown = () => {
@@ -55,6 +63,11 @@ const closeGenresDropdown = () => {
 const handleGenreClick = () => {
   closeGenresDropdown()
   closeMobileMenu()
+}
+
+const handleOverlayClick = () => {
+  closeMobileMenu()
+  closeGenresDropdown()
 }
 
 onMounted(() => {
@@ -70,6 +83,7 @@ onMounted(() => {
 
 onUnmounted(() => {
   window.removeEventListener('scroll', handleScroll)
+  document.body.style.overflow = 'unset'
 })
 </script>
 
@@ -160,9 +174,9 @@ onUnmounted(() => {
               class="relative"
               @mouseenter="isGenresDropdownOpen = true"
               @mouseleave="isGenresDropdownOpen = false"
-              @click="toggleGenresDropdown"
             >
               <button
+                @click="toggleGenresDropdown"
                 :class="[
                   'flex items-center space-x-2 px-4 py-2 rounded-xl transition-all duration-300 relative',
                   'hover:bg-white/10 hover:text-blue-400 hover:scale-105',
@@ -248,7 +262,7 @@ onUnmounted(() => {
         <!-- Mobile Menu Button -->
         <button
           @click="toggleMobileMenu"
-          class="lg:hidden flex items-center space-x-2 text-gray-300 hover:text-white transition-colors duration-300"
+          class="lg:hidden flex items-center space-x-2 text-gray-300 hover:text-white transition-colors duration-300 z-50"
         >
           <div class="relative w-6 h-6">
             <span
@@ -272,119 +286,6 @@ onUnmounted(() => {
           </div>
         </button>
       </div>
-
-      <!-- Mobile Menu -->
-      <div
-        :class="[
-          'lg:hidden absolute top-full left-0 right-0 mt-2 mx-4 rounded-2xl overflow-hidden transition-all duration-300',
-          'bg-gray-900/95 backdrop-blur-md border border-gray-700/50 shadow-2xl',
-          isMobileMenuOpen ? 'opacity-100 visible max-h-[32rem]' : 'opacity-0 invisible max-h-0',
-        ]"
-      >
-        <div class="p-6 space-y-4">
-          <!-- Mobile Left Items -->
-          <div class="space-y-3">
-            <div v-for="(item, index) in itemsLeft" :key="`mobile-left-${index}`">
-              <router-link
-                :to="item.path || '#'"
-                @click="closeMobileMenu"
-                :class="[
-                  'flex items-center space-x-3 px-4 py-3 rounded-xl transition-all duration-300',
-                  'hover:bg-white/10 hover:text-blue-400',
-                  'text-gray-300',
-                  route.path === item.path ? 'text-blue-400 bg-blue-500/10' : '',
-                ]"
-              >
-                <i :class="[item.icon, 'text-lg']"></i>
-                <span class="font-medium">{{ item.label }}</span>
-              </router-link>
-            </div>
-          </div>
-
-          <div class="border-t border-gray-700/50 pt-4">
-            <!-- Mobile Right Items -->
-            <div class="space-y-3">
-              <div v-for="(item, index) in itemsRight" :key="`mobile-right-${index}`">
-                <!-- Mobile Genres -->
-                <div v-if="item.label === 'Жанры'" class="space-y-3">
-                  <button
-                    @click="toggleGenresDropdown"
-                    :class="[
-                      'flex items-center justify-between w-full px-4 py-3 rounded-xl transition-all duration-300',
-                      'hover:bg-white/10 hover:text-blue-400 active:bg-white/20',
-                      'text-gray-300',
-                      isGenresDropdownOpen ? 'text-blue-400 bg-blue-500/10' : '',
-                    ]"
-                  >
-                    <div class="flex items-center space-x-3">
-                      <i
-                        :class="[
-                          item.icon,
-                          'text-lg transition-transform duration-300',
-                          isGenresDropdownOpen ? 'rotate-90' : '',
-                        ]"
-                      ></i>
-                      <span class="font-medium">{{ item.label }}</span>
-                    </div>
-                    <i
-                      :class="[
-                        'pi pi-chevron-down text-sm transition-transform duration-300',
-                        isGenresDropdownOpen ? 'rotate-180' : '',
-                      ]"
-                    ></i>
-                  </button>
-
-                  <!-- Mobile Genres List -->
-                  <div
-                    :class="[
-                      'overflow-hidden transition-all duration-500 ease-in-out',
-                      isGenresDropdownOpen ? 'max-h-80 opacity-100' : 'max-h-0 opacity-0',
-                    ]"
-                  >
-                    <div class="ml-4 pl-4 border-l border-gray-700/50 space-y-1">
-                      <div class="max-h-64 overflow-y-auto custom-scrollbar pr-2">
-                        <router-link
-                          v-for="[genreId, genreName] in Object.entries(GENRES)"
-                          :key="`mobile-${genreId}`"
-                          :to="`/genre/${genreId}`"
-                          @click="handleGenreClick()"
-                          class="block px-3 py-2.5 rounded-lg text-gray-400 hover:text-blue-400 hover:bg-white/5 active:bg-white/10 transition-all duration-200 text-sm font-medium"
-                        >
-                          {{ genreName }}
-                        </router-link>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <!-- Other Mobile Items -->
-                <router-link
-                  v-else
-                  :to="item.path || '#'"
-                  @click="closeMobileMenu"
-                  :class="[
-                    'flex items-center space-x-3 px-4 py-3 rounded-xl transition-all duration-300 relative',
-                    'hover:bg-white/10 hover:text-blue-400',
-                    'text-gray-300',
-                    route.path === item.path ? 'text-blue-400 bg-blue-500/10' : '',
-                  ]"
-                >
-                  <div class="relative">
-                    <i :class="[item.icon, 'text-lg']"></i>
-                    <span
-                      v-if="item.badge"
-                      class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center"
-                    >
-                      {{ item.badge }}
-                    </span>
-                  </div>
-                  <span class="font-medium">{{ item.label }}</span>
-                </router-link>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
     </nav>
 
     <!-- Bottom border gradient -->
@@ -392,6 +293,159 @@ onUnmounted(() => {
       class="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-blue-500/50 to-transparent"
     ></div>
   </header>
+
+  <!-- Mobile Menu Overlay -->
+  <div
+    v-if="isMobileMenuOpen"
+    :class="[
+      'fixed inset-0 bg-black/60 backdrop-blur-sm z-40 lg:hidden transition-all duration-300',
+      isMobileMenuOpen ? 'opacity-100 visible' : 'opacity-0 invisible',
+    ]"
+    @click="handleOverlayClick"
+  ></div>
+
+  <!-- Mobile Side Menu -->
+  <div
+    :class="[
+      'fixed top-0 left-0 h-full w-80 bg-gray-900/95 backdrop-blur-md shadow-2xl z-50 lg:hidden transition-all duration-300 transform',
+      isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full',
+    ]"
+  >
+    <div class="flex flex-col h-full">
+      <!-- Header -->
+      <div class="flex items-center justify-between p-6 border-b border-gray-700/50">
+        <div class="flex items-center space-x-3">
+          <div class="relative">
+            <div class="w-8 h-8 bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg flex items-center justify-center shadow-lg">
+              <i class="pi pi-play text-white text-sm"></i>
+            </div>
+            <div class="absolute inset-0 bg-gradient-to-br from-blue-400 to-purple-500 rounded-lg blur opacity-50"></div>
+          </div>
+          <h2 class="text-xl font-bold bg-gradient-to-r from-blue-400 via-purple-400 to-pink-400 bg-clip-text text-transparent">
+            MovieCenter
+          </h2>
+        </div>
+       
+      </div>
+
+      <!-- Menu Content -->
+      <div class="flex-1 overflow-y-auto custom-scrollbar p-6">
+        <div class="space-y-6">
+          <!-- Navigation Items -->
+          <div class="space-y-2">
+            <h3 class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">Навигация</h3>
+            <div v-for="(item, index) in itemsLeft" :key="`mobile-left-${index}`">
+              <router-link
+                :to="item.path || '#'"
+                @click="closeMobileMenu"
+                :class="[
+                  'flex items-center space-x-3 px-4 py-3 rounded-xl transition-all duration-300 group',
+                  'hover:bg-white/10 hover:text-blue-400',
+                  'text-gray-300',
+                  route.path === item.path ? 'text-blue-400 bg-blue-500/10 shadow-md shadow-blue-500/20' : '',
+                ]"
+              >
+                <i :class="[item.icon, 'text-lg group-hover:scale-110 transition-transform duration-200']"></i>
+                <span class="font-medium">{{ item.label }}</span>
+              </router-link>
+            </div>
+          </div>
+
+          <!-- Right Menu Items -->
+          <div class="space-y-2">
+            <h3 class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">Инструменты</h3>
+            <div v-for="(item, index) in itemsRight" :key="`mobile-right-${index}`">
+              <!-- Mobile Genres -->
+              <div v-if="item.label === 'Жанры'" class="space-y-2">
+                <button
+                  @click="toggleGenresDropdown"
+                  :class="[
+                    'flex items-center justify-between w-full px-4 py-3 rounded-xl transition-all duration-300 group',
+                    'hover:bg-white/10 hover:text-blue-400',
+                    'text-gray-300',
+                    isGenresDropdownOpen ? 'text-blue-400 bg-blue-500/10 shadow-md shadow-blue-500/20' : '',
+                  ]"
+                >
+                  <div class="flex items-center space-x-3">
+                    <i
+                      :class="[
+                        item.icon,
+                        'text-lg transition-all duration-300 group-hover:scale-110',
+                        isGenresDropdownOpen ? 'rotate-90' : '',
+                      ]"
+                    ></i>
+                    <span class="font-medium">{{ item.label }}</span>
+                  </div>
+                  <i
+                    :class="[
+                      'pi pi-chevron-down text-sm transition-transform duration-300',
+                      isGenresDropdownOpen ? 'rotate-180' : '',
+                    ]"
+                  ></i>
+                </button>
+
+                <!-- Mobile Genres List -->
+                <div
+                  :class="[
+                    'overflow-hidden transition-all duration-500 ease-in-out',
+                    isGenresDropdownOpen ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0',
+                  ]"
+                >
+                  <div class="ml-4 pl-4 border-l border-gray-700/50 space-y-1">
+                    <div class="max-h-80 overflow-y-auto custom-scrollbar pr-2 space-y-1">
+                      <router-link
+                        v-for="[genreId, genreName] in Object.entries(GENRES)"
+                        :key="`mobile-${genreId}`"
+                        :to="`/genre/${genreId}`"
+                        @click="handleGenreClick()"
+                        class="block px-3 py-2.5 rounded-lg text-gray-400 hover:text-blue-400 hover:bg-white/5 transition-all duration-200 text-sm font-medium group"
+                      >
+                        <span class="group-hover:translate-x-1 transition-transform duration-200 inline-block">
+                          {{ genreName }}
+                        </span>
+                      </router-link>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Other Mobile Items -->
+              <router-link
+                v-else
+                :to="item.path || '#'"
+                @click="closeMobileMenu"
+                :class="[
+                  'flex items-center space-x-3 px-4 py-3 rounded-xl transition-all duration-300 relative group',
+                  'hover:bg-white/10 hover:text-blue-400',
+                  'text-gray-300',
+                  route.path === item.path ? 'text-blue-400 bg-blue-500/10 shadow-md shadow-blue-500/20' : '',
+                ]"
+              >
+                <div class="relative">
+                  <i :class="[item.icon, 'text-lg group-hover:scale-110 transition-transform duration-200']"></i>
+                  <span
+                    v-if="item.badge"
+                    class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center animate-pulse"
+                  >
+                    {{ item.badge }}
+                  </span>
+                </div>
+                <span class="font-medium">{{ item.label }}</span>
+              </router-link>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="p-6 border-t border-gray-700/50">
+        <div class="text-center text-xs text-gray-500">
+          <p>© 2025 MovieCenter</p>
+          <p class="mt-1">Все права защищены</p>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- Spacer to prevent content from hiding under fixed header -->
   <div v-if="userStore.userId" :class="isScrolled ? 'h-16' : 'h-20'"></div>
@@ -471,5 +525,15 @@ onUnmounted(() => {
 
 .group:hover .group-hover\:to-pink-300 {
   --tw-gradient-to: #f9a8d4;
+}
+
+/* Side menu animations */
+.group:hover .group-hover\:translate-x-1 {
+  transform: translateX(0.25rem);
+}
+
+/* Overlay backdrop */
+.backdrop-blur-sm {
+  backdrop-filter: blur(4px);
 }
 </style>

@@ -125,9 +125,7 @@ const formatDate = computed(() => {
 
   <main>
     <div
-      class="group relative bg-gradient-to-br from-gray-900 to-gray-800 rounded-2xl overflow-hidden shadow-2xl hover:shadow-3xl transition-all duration-500 hover:scale-[1.02] hover:-translate-y-2"
-      @mouseenter="isHovered = true"
-      @mouseleave="isHovered = false"
+      class="group relative bg-gradient-to-br from-gray-900 to-gray-800 rounded-2xl overflow-hidden shadow-2xl hover:shadow-3xl transition-all duration-500 hover:scale-[1.02] hover:-translate-y-2 w-full max-w-4xl mx-auto"
     >
       <!-- Background Image with Overlay -->
       <div
@@ -141,18 +139,18 @@ const formatDate = computed(() => {
       </div>
 
       <!-- Main Content -->
-      <div class="relative z-10 p-6">
+      <div class="relative z-10 p-4 sm:p-6">
         <!-- Header with Poster and Info -->
-        <div class="flex gap-6 mb-6">
+        <div class="flex flex-col sm:flex-row gap-4 sm:gap-6 mb-6">
           <!-- Poster -->
-          <div class="relative flex-shrink-0 group/poster">
+          <div class="relative flex-shrink-0 group/poster w-full sm:w-32">
             <div
-              class="w-32 h-48 rounded-xl overflow-hidden shadow-xl ring-2 ring-white/10 group-hover:ring-white/20 transition-all duration-300"
+              class="w-full sm:w-32 h-92 sm:h-48 rounded-xl overflow-hidden shadow-xl ring-2 ring-white/10 group-hover:ring-white/20 transition-all duration-300 mx-auto"
             >
               <img
                 :src="posterUrl"
                 :alt="`Постер фильма ${movie.title}`"
-                class="w-full h-full object-cover group-hover/poster:scale-110 transition-transform duration-500"
+                class="w-full h-full  group-hover/poster:scale-110 transition-transform duration-500"
               />
             </div>
 
@@ -170,13 +168,13 @@ const formatDate = computed(() => {
           <div class="flex-1 min-w-0">
             <!-- Title -->
             <h2
-              class="text-2xl font-bold text-white mb-2 line-clamp-2 group-hover:text-blue-300 transition-colors duration-300"
+              class="text-xl sm:text-2xl font-bold text-white mb-2 line-clamp-2 group-hover:text-blue-300 transition-colors duration-300"
             >
               {{ movie.title }}
             </h2>
 
             <!-- Release Date & Language -->
-            <div class="flex items-center gap-4 mb-3 text-gray-400 text-sm">
+            <div class="flex flex-wrap items-center gap-3 sm:gap-4 mb-3 text-gray-400 text-xs sm:text-sm">
               <div class="flex items-center gap-1">
                 <i class="pi pi-calendar text-blue-400"></i>
                 <span>{{ formatDate }}</span>
@@ -192,20 +190,20 @@ const formatDate = computed(() => {
               <span
                 v-for="genre in genresText.split(', ')"
                 :key="genre"
-                class="px-3 py-1 bg-white/10 backdrop-blur rounded-full text-xs text-white/80 border border-white/20"
+                class="px-2 sm:px-3 py-1 bg-white/10 backdrop-blur rounded-full text-xs text-white/80 border border-white/20"
               >
                 {{ genre }}
               </span>
             </div>
 
             <!-- Stats -->
-            <div class="grid grid-cols-2 gap-4 text-sm">
+            <div class="grid grid-cols-2 gap-3 sm:gap-4 text-xs sm:text-sm">
               <div class="bg-white/5 backdrop-blur rounded-lg p-3 border border-white/10">
                 <div class="flex items-center gap-2 text-yellow-400 mb-1">
                   <i class="pi pi-star-fill"></i>
                   <span class="font-semibold">Рейтинг</span>
                 </div>
-                <div class="text-white text-lg font-bold">
+                <div class="text-white text-base sm:text-lg font-bold">
                   {{ movie.vote_average?.toFixed(1) || 'N/A' }} / 10
                 </div>
               </div>
@@ -215,7 +213,7 @@ const formatDate = computed(() => {
                   <i class="pi pi-heart"></i>
                   <span class="font-semibold">Популярность</span>
                 </div>
-                <div class="text-white text-lg font-bold">
+                <div class="text-white text-base sm:text-lg font-bold">
                   {{ Math.round(movie.popularity || 0) }}
                 </div>
               </div>
@@ -226,21 +224,21 @@ const formatDate = computed(() => {
         <!-- Description -->
         <div class="mb-6">
           <p
-            class="text-gray-300 text-sm leading-relaxed line-clamp-3 group-hover:line-clamp-none transition-all duration-300"
+            class="text-gray-300 text-xs sm:text-sm leading-relaxed line-clamp-3 group-hover:line-clamp-none transition-all duration-300"
           >
             {{ movie.overview || 'Описание недоступно' }}
           </p>
         </div>
 
         <!-- Action Buttons -->
-        <div class="flex items-center justify-between">
-          <div class="flex gap-3">
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-3">
+          <div class="flex flex-wrap justify-center gap-3 w-full sm:w-auto">
             <!-- Add to Collection Button -->
             <button
               @click="toggleMovie(movie)"
               :disabled="isLoading"
               :class="[
-                'flex items-center gap-2 px-6 py-3 rounded-xl font-semibold transition-all duration-300 shadow-lg',
+                'flex items-center gap-2 px-4 sm:px-6 py-2 sm:py-3 rounded-xl font-semibold transition-all duration-300 shadow-lg',
                 'hover:scale-105 hover:shadow-xl active:scale-95',
                 movie.isAdd
                   ? 'bg-gradient-to-r from-red-500 to-pink-500 text-white hover:from-red-600 hover:to-pink-600'
@@ -265,21 +263,20 @@ const formatDate = computed(() => {
             <!-- Watch Trailer Button -->
             <button
               @click="watchTrailer(movie.id.toString())"
-              class="flex items-center gap-2 px-6 py-3 bg-white/10 backdrop-blur text-white rounded-xl font-semibold hover:bg-white/20 transition-all duration-300 border border-white/20 hover:scale-105 shadow-lg"
+              class="flex items-center gap-2 px-4 sm:px-6 py-2 sm:py-3 bg-white/10 backdrop-blur text-white rounded-xl font-semibold hover:bg-white/20 transition-all duration-300 border border-white/20 hover:scale-105 shadow-lg"
             >
               <i class="pi pi-play"></i>
               <span>Смотреть</span>
             </button>
 
+            <!-- More Options Button -->
             <button
               @click="openModal"
-              class="w-12 h-12 bg-white/10 backdrop-blur text-white rounded-xl hover:bg-white/20 transition-all duration-300 border border-white/20 hover:scale-105"
+              class="w-10 sm:w-12 h-10 sm:h-12 bg-white/10 backdrop-blur text-white rounded-xl hover:bg-white/20 transition-all duration-300 border border-white/20 hover:scale-105"
             >
               <i class="pi pi-ellipsis-v"></i>
             </button>
           </div>
-
-          <!-- More Options -->
         </div>
       </div>
 
@@ -339,5 +336,10 @@ const formatDate = computed(() => {
 
 .pi-spin {
   animation: spin 1s linear infinite;
+}
+
+/* Ensure buttons don't overflow on small screens */
+button {
+  min-width: fit-content;
 }
 </style>

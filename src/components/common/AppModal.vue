@@ -218,7 +218,7 @@ watch(
 
                     <!-- Rating Badge -->
                     <div
-                      class="absolute -top-4 -right-4 w-16 h-16 bg-gray-900/90 backdrop-blur rounded-full flex items-center justify-center border-2 border-white/30 shadow-xl"
+                      class="absolute -top-4 -left-4 sm:-right-4 w-16 h-16 bg-gray-900/90 backdrop-blur rounded-full flex items-center justify-center border-2 border-white/30 shadow-xl"
                     >
                       <div class="text-center">
                         <div :class="['text-sm font-bold', ratingColor]">{{ ratingPercent }}%</div>

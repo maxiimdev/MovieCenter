@@ -77,9 +77,9 @@ onMounted(() => {
 <template>
   <AppLoader v-if="isLoading" />
   
-  <div class="min-h-screen p-8 bg-gradient-to-br from-purple-600 via-blue-600 to-indigo-800 relative">
+  <div class="min-h-screen md:p-8 bg-gradient-to-br from-purple-600 via-blue-600 to-indigo-800 relative">
     <!-- Выпадающий список для выбора жанра -->
-    <div class="mb-6 flex flex-col items-center">
+    <div class="mb-6 flex flex-col items-center px-8 pt-8">
       <select
         v-model="selectedGenre"
         @change="loadMoviesByGenre"
@@ -109,5 +109,6 @@ onMounted(() => {
       :showSearchLink="false"
       :isLoading="isLoading"
     />
+    
   </div>
 </template>

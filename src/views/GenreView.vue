@@ -238,7 +238,7 @@ onUnmounted(() => {
           <div
             v-for="movie in movies"
             :key="movie.id"
-            class="transform transition-transform duration-200"
+            class="transform transition-transform duration-200 mx-auto"
           >
             <AppGenreCard :movie="movie" />
           </div>

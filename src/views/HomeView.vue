@@ -5,7 +5,6 @@ import { moviedbService } from '@/api/moviedb'
 import { useMovieStore } from '@/stores/movieStore'
 import { onMounted, ref, onUnmounted } from 'vue'
 import AppModal from '@/components/common/AppModal.vue'
-import { GENRES } from '@/constants/genres'
 import AppGenres from '@/components/layout/AppGenres.vue'
 
 // Import Swiper styles
@@ -76,11 +75,9 @@ const resetProgress = () => {
   }, 100)
 }
 
-
-
 onMounted(async () => {
   isLoading.value = true
- 
+
   try {
     const response = await moviedbService.getPopularMovies()
     movieStore.popularMovies = response
@@ -107,7 +104,6 @@ onUnmounted(() => {
   <AppLoader v-if="isLoading" />
   <main v-else>
     <div class="relative h-screen overflow-hidden bg-black">
-    
       <!-- Main Swiper -->
       <swiper
         :slides-per-view="1"
@@ -186,7 +182,7 @@ onUnmounted(() => {
                 </p>
 
                 <!-- Action Buttons -->
-                <div class="flex items-center gap-4">
+                <div class="flex flex-col sm:flex-row items-center gap-4">
                   <button
                     @click="watchTrailer(movie.id.toString())"
                     class="bg-white text-black px-8 py-3 rounded-lg font-semibold text-lg hover:bg-white/90 transition-all duration-300 flex items-center gap-2 shadow-lg"
@@ -215,31 +211,6 @@ onUnmounted(() => {
                     </svg>
                     Подробнее
                   </button>
-
-                  <!-- <button
-                    @click="toggleMovie(movie)"
-                    :disabled="isLoadingMovie"
-                    :class="[
-                      'flex items-center gap-2 px-6 py-3 rounded-xl font-semibold transition-all duration-300 shadow-lg',
-                      'hover:scale-105 hover:shadow-xl active:scale-95',
-                      movie.isAdd
-                        ? 'bg-gradient-to-r from-red-500 to-pink-500 text-white hover:from-red-600 hover:to-pink-600'
-                        : 'bg-gradient-to-r from-blue-500 to-purple-500 text-white hover:from-blue-600 hover:to-purple-600',
-                      isLoadingMovie ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer',
-                    ]"
-                  >
-                    <i
-                      v-if="!isLoadingMovie"
-                      :class="[
-                        'pi transition-transform duration-300',
-                        movie.isAdd ? 'pi-heart-fill text-white' : 'pi-heart',
-                      ]"
-                    ></i>
-                    <i v-else class="pi pi-spin pi-spinner"></i>
-                    <span>{{
-                      isLoading ? 'Загрузка...' : movie.isAdd ? 'В коллекции' : 'Добавить'
-                    }}</span>
-                  </button> -->
                 </div>
               </div>
             </div>
@@ -277,9 +248,9 @@ onUnmounted(() => {
       </div>
     </div>
 
-   <div>
-    <AppGenres />
-   </div>
+    <div>
+      <AppGenres />
+    </div>
   </main>
 </template>
 
@@ -318,4 +289,7 @@ onUnmounted(() => {
 ::-webkit-scrollbar {
   display: none;
 }
+
+
+
 </style>
