@@ -6,6 +6,10 @@ import { addMovieToCollection, deleteMovieFromCollection } from '@/api/firebase'
 import { useMovieStore } from '@/stores/movieStore'
 import { moviedbService } from '@/api/moviedb'
 import AppModal from '@/components/common/AppModal.vue'
+import AppNotificationOpen from '@/components/common/AppNotificationOpen.vue'
+import { useNotification } from '@/composables/useNotification'
+
+const { isNotificationOpen, errorMessage, openNotification } = useNotification()
 
 interface Props {
   movie: Movie
@@ -77,12 +81,10 @@ const watchTrailer = async (movieId: string) => {
     if (trailerUrl) {
       window.open(trailerUrl, '_blank', 'noopener,noreferrer')
     } else {
-      alert('Трейлер для этого фильма не найден 😔')
-      console.warn('Трейлер не найден для фильма с ID:', movieId)
+      openNotification(`Трейлер не найден для фильма с ID: ${movieId}`)
     }
-  } catch (error) {
-    console.error('Ошибка при получении трейлера:', error)
-    alert('Не удалось загрузить трейлер. Попробуйте позже.')
+  } catch {
+    openNotification(`Ошибка при получении трейлера`)
   }
 }
 
@@ -116,6 +118,9 @@ onMounted(async () => {
 <template>
   <Teleport to="body">
     <AppModal :is-open="isOpen" :movie="movie" @close="closeModal" />
+  </Teleport>
+  <Teleport to="body">
+    <AppNotificationOpen v-if="isNotificationOpen" :message="errorMessage" />
   </Teleport>
   <div
     class="group relative cursor-pointer bg-gradient-to-br from-gray-900 to-gray-800 rounded-xl overflow-hidden shadow-lg hover:shadow-2xl transform hover:scale-105 transition-all duration-300 border border-gray-700 hover:border-gray-600"

@@ -1,33 +1,25 @@
 <script setup lang="ts">
 interface Props {
-  message: string;
+  message: string
 }
 
-defineProps<Props>();
+defineProps<Props>()
 defineEmits<{
-  (e: 'close'): void;
-}>();
+  (e: 'close'): void
+}>()
 </script>
 
 <template>
   <div
-    class="fixed z-50 top-4 right-4 bg-red-600 text-white rounded-lg shadow-lg p-4 max-w-sm w-full animate-slide-in"
+    class="fixed z-50 sm:top-4 sm:right-4 bg-red-600 text-white rounded-lg shadow-lg p-4 max-w-sm w-full animate-slide-in"
   >
     <div class="flex justify-between items-start">
       <div>
         <h3 class="text-lg font-semibold">Ошибка</h3>
         <p class="text-sm mt-1">{{ message }}</p>
       </div>
-      <button
-        @click="$emit('close')"
-        class="ml-4 text-white hover:text-gray-200 transition"
-      >
-        <svg
-          class="w-5 h-5"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-        >
+      <button @click="$emit('close')" class="ml-4 text-white hover:text-gray-200 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path
             stroke-linecap="round"
             stroke-linejoin="round"

@@ -5,6 +5,10 @@ import { GENRES } from '@/constants/genres'
 import { addMovieToCollection, deleteMovieFromCollection } from '@/api/firebase'
 import { ref } from 'vue'
 import { moviedbService } from '@/api/moviedb'
+import { useNotification } from '@/composables/useNotification'
+import AppNotificationOpen from '@/components/common/AppNotificationOpen.vue'
+
+const { isNotificationOpen, errorMessage, openNotification } = useNotification()
 
 const isLoading = ref(false)
 
@@ -21,25 +25,17 @@ const props = defineProps({
 
 const watchTrailer = async (movieId: string) => {
   try {
-    // Показываем индикатор загрузки (опционально)
-    // setIsLoadingTrailer(true)
-    
     const trailerUrl = await moviedbService.getMovieTrailer(movieId)
-    
+
     if (trailerUrl) {
-      // Открываем трейлер в новой вкладке
       window.open(trailerUrl, '_blank', 'noopener,noreferrer')
     } else {
-      // Уведомляем пользователя
-      alert('Трейлер для этого фильма не найден 😔')
-      console.warn('Трейлер не найден для фильма с ID:', movieId)
+     
+      openNotification(`Трейлер не найден для фильма с ID: ${movieId}`)
     }
-  } catch (error) {
-    console.error('Ошибка при получении трейлера:', error)
-    alert('Не удалось загрузить трейлер. Попробуйте позже.')
-  } finally {
-    // Скрываем индикатор загрузки (опционально)
-    // setIsLoadingTrailer(false)
+  } catch {
+   
+    openNotification(`Ошибка при получении трейлера`)
   }
 }
 
@@ -145,11 +141,14 @@ watch(
 </script>
 
 <template>
+  
+
   <teleport to='body'>
     
     <main  v-if="isOpen" @click="closeModal"  @mouseenter="isHovered = true"
     @mouseleave="isHovered = false">
     <div class="bg-white rounded-xl md:w-[30rem] w-[90vw] md:h-[15rem] p-8 relative" @click.stop>
+      
       <!-- Backdrop с анимацией появления -->
       <Transition
         enter-active-class="transition-all duration-300 ease-out"
@@ -186,6 +185,8 @@ watch(
                   class="absolute inset-0 bg-gradient-to-t from-gray-900 via-gray-900/50 to-gray-900/20"
                 ></div>
               </div>
+    <AppNotificationOpen v-if="isNotificationOpen" :message="errorMessage" />
+
 
               <!-- Кнопка закрытия -->
               <button

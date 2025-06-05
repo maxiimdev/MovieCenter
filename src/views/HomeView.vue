@@ -248,7 +248,7 @@ onUnmounted(() => {
       </div>
     </div>
 
-    <div>
+    <div >
       <AppGenres />
     </div>
   </main>
@@ -289,7 +289,4 @@ onUnmounted(() => {
 ::-webkit-scrollbar {
   display: none;
 }
-
-
-
 </style>

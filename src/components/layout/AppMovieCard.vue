@@ -6,6 +6,10 @@ import { addMovieToCollection, deleteMovieFromCollection } from '@/api/firebase'
 import AppModal from '../common/AppModal.vue'
 import { useMovieStore } from '@/stores/movieStore'
 import { moviedbService } from '@/api/moviedb'
+import { useNotification } from '@/composables/useNotification'
+import AppNotificationOpen from '../common/AppNotificationOpen.vue'
+
+const { isNotificationOpen, errorMessage, openNotification } = useNotification()
 
 const movieStore = useMovieStore()
 
@@ -29,25 +33,15 @@ const closeModal = () => {
 
 const watchTrailer = async (movieId: string) => {
   try {
-    // Показываем индикатор загрузки (опционально)
-    // setIsLoadingTrailer(true)
-    
     const trailerUrl = await moviedbService.getMovieTrailer(movieId)
-    
+
     if (trailerUrl) {
-      // Открываем трейлер в новой вкладке
       window.open(trailerUrl, '_blank', 'noopener,noreferrer')
     } else {
-      // Уведомляем пользователя
-      alert('Трейлер для этого фильма не найден 😔')
-      console.warn('Трейлер не найден для фильма с ID:', movieId)
+      openNotification(`Трейлер не найден для фильма с ID: ${movieId}`)
     }
-  } catch (error) {
-    console.error('Ошибка при получении трейлера:', error)
-    alert('Не удалось загрузить трейлер. Попробуйте позже.')
-  } finally {
-    // Скрываем индикатор загрузки (опционально)
-    // setIsLoadingTrailer(false)
+  } catch {
+    openNotification(`Ошибка при получении трейлера`)
   }
 }
 
@@ -123,6 +117,8 @@ const formatDate = computed(() => {
     <AppModal :is-open="isOpen" :movie="movie" @close="closeModal" />
   </Teleport>
 
+  <AppNotificationOpen v-if="isNotificationOpen" :message="errorMessage" />
+
   <main>
     <div
       class="group relative bg-gradient-to-br from-gray-900 to-gray-800 rounded-2xl overflow-hidden shadow-2xl hover:shadow-3xl transition-all duration-500 hover:scale-[1.02] hover:-translate-y-2 w-full max-w-4xl mx-auto"
@@ -150,7 +146,7 @@ const formatDate = computed(() => {
               <img
                 :src="posterUrl"
                 :alt="`Постер фильма ${movie.title}`"
-                class="w-full h-full  group-hover/poster:scale-110 transition-transform duration-500"
+                class="w-full h-full group-hover/poster:scale-110 transition-transform duration-500"
               />
             </div>
 
@@ -174,7 +170,9 @@ const formatDate = computed(() => {
             </h2>
 
             <!-- Release Date & Language -->
-            <div class="flex flex-wrap items-center gap-3 sm:gap-4 mb-3 text-gray-400 text-xs sm:text-sm">
+            <div
+              class="flex flex-wrap items-center gap-3 sm:gap-4 mb-3 text-gray-400 text-xs sm:text-sm"
+            >
               <div class="flex items-center gap-1">
                 <i class="pi pi-calendar text-blue-400"></i>
                 <span>{{ formatDate }}</span>

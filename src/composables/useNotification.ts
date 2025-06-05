@@ -10,7 +10,10 @@ export const useNotification = () => {
     setTimeout(() => closeNotification(), 3000)
   }
 
-  const closeNotification = () => (isNotificationOpen.value = false)
+  const closeNotification = () => {
+    isNotificationOpen.value = false
+    errorMessage.value = ''
+  }
 
   return {
     isNotificationOpen,

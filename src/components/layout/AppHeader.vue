@@ -1,7 +1,10 @@
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted } from 'vue'
+
 import { useUserStore } from '@/stores/userStore'
 import { useRoute } from 'vue-router'
+
+
 
 const userStore = useUserStore()
 const route = useRoute()
@@ -59,10 +62,10 @@ const toggleGenresDropdown = () => {
 const closeGenresDropdown = () => {
   isGenresDropdownOpen.value = false
 }
-
-const handleGenreClick = () => {
+const handleGenreClick = async () => {
   closeGenresDropdown()
   closeMobileMenu()
+  
 }
 
 const handleOverlayClick = () => {
@@ -211,7 +214,7 @@ onUnmounted(() => {
                       v-for="[genreId, genreName] in Object.entries(GENRES)"
                       :key="genreId"
                       :to="`/genre/${genreId}`"
-                      @click="handleGenreClick()"
+                    
                       class="flex items-center px-3 py-2 rounded-lg text-gray-300 hover:text-blue-400 hover:bg-white/10 transition-all duration-200 text-sm font-medium cursor-pointer"
                     >
                       <span>{{ genreName }}</span>
@@ -316,16 +319,21 @@ onUnmounted(() => {
       <div class="flex items-center justify-between p-6 border-b border-gray-700/50">
         <div class="flex items-center space-x-3">
           <div class="relative">
-            <div class="w-8 h-8 bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg flex items-center justify-center shadow-lg">
+            <div
+              class="w-8 h-8 bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg flex items-center justify-center shadow-lg"
+            >
               <i class="pi pi-play text-white text-sm"></i>
             </div>
-            <div class="absolute inset-0 bg-gradient-to-br from-blue-400 to-purple-500 rounded-lg blur opacity-50"></div>
+            <div
+              class="absolute inset-0 bg-gradient-to-br from-blue-400 to-purple-500 rounded-lg blur opacity-50"
+            ></div>
           </div>
-          <h2 class="text-xl font-bold bg-gradient-to-r from-blue-400 via-purple-400 to-pink-400 bg-clip-text text-transparent">
+          <h2
+            class="text-xl font-bold bg-gradient-to-r from-blue-400 via-purple-400 to-pink-400 bg-clip-text text-transparent"
+          >
             MovieCenter
           </h2>
         </div>
-       
       </div>
 
       <!-- Menu Content -->
@@ -333,7 +341,9 @@ onUnmounted(() => {
         <div class="space-y-6">
           <!-- Navigation Items -->
           <div class="space-y-2">
-            <h3 class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">Навигация</h3>
+            <h3 class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">
+              Навигация
+            </h3>
             <div v-for="(item, index) in itemsLeft" :key="`mobile-left-${index}`">
               <router-link
                 :to="item.path || '#'"
@@ -342,10 +352,17 @@ onUnmounted(() => {
                   'flex items-center space-x-3 px-4 py-3 rounded-xl transition-all duration-300 group',
                   'hover:bg-white/10 hover:text-blue-400',
                   'text-gray-300',
-                  route.path === item.path ? 'text-blue-400 bg-blue-500/10 shadow-md shadow-blue-500/20' : '',
+                  route.path === item.path
+                    ? 'text-blue-400 bg-blue-500/10 shadow-md shadow-blue-500/20'
+                    : '',
                 ]"
               >
-                <i :class="[item.icon, 'text-lg group-hover:scale-110 transition-transform duration-200']"></i>
+                <i
+                  :class="[
+                    item.icon,
+                    'text-lg group-hover:scale-110 transition-transform duration-200',
+                  ]"
+                ></i>
                 <span class="font-medium">{{ item.label }}</span>
               </router-link>
             </div>
@@ -353,61 +370,68 @@ onUnmounted(() => {
 
           <!-- Right Menu Items -->
           <div class="space-y-2">
-            <h3 class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">Инструменты</h3>
+            <h3 class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">
+              Инструменты
+            </h3>
             <div v-for="(item, index) in itemsRight" :key="`mobile-right-${index}`">
               <!-- Mobile Genres -->
-              <div v-if="item.label === 'Жанры'" class="space-y-2">
-                <button
-                  @click="toggleGenresDropdown"
-                  :class="[
-                    'flex items-center justify-between w-full px-4 py-3 rounded-xl transition-all duration-300 group',
-                    'hover:bg-white/10 hover:text-blue-400',
-                    'text-gray-300',
-                    isGenresDropdownOpen ? 'text-blue-400 bg-blue-500/10 shadow-md shadow-blue-500/20' : '',
-                  ]"
-                >
-                  <div class="flex items-center space-x-3">
-                    <i
-                      :class="[
-                        item.icon,
-                        'text-lg transition-all duration-300 group-hover:scale-110',
-                        isGenresDropdownOpen ? 'rotate-90' : '',
-                      ]"
-                    ></i>
-                    <span class="font-medium">{{ item.label }}</span>
-                  </div>
-                  <i
-                    :class="[
-                      'pi pi-chevron-down text-sm transition-transform duration-300',
-                      isGenresDropdownOpen ? 'rotate-180' : '',
-                    ]"
-                  ></i>
-                </button>
+              <!-- Mobile Genres -->
+<div v-if="item.label === 'Жанры'" class="space-y-2 genres-dropdown">
+  <button
+    @click="toggleGenresDropdown"
+    :class="[
+      'flex items-center justify-between w-full px-4 py-3 rounded-xl transition-all duration-300 group',
+      'hover:bg-white/10 hover:text-blue-400',
+      'text-gray-300',
+      isGenresDropdownOpen
+        ? 'text-blue-400 bg-blue-500/10 shadow-md shadow-blue-500/20'
+        : '',
+    ]"
+  >
+    <div class="flex items-center space-x-3">
+      <i
+        :class="[
+          item.icon,
+          'text-lg transition-all duration-300 group-hover:scale-110',
+          isGenresDropdownOpen ? 'rotate-90' : '',
+        ]"
+      ></i>
+      <span class="font-medium">{{ item.label }}</span>
+    </div>
+    <i
+      :class="[
+        'pi pi-chevron-down text-sm transition-transform duration-300',
+        isGenresDropdownOpen ? 'rotate-180' : '',
+      ]"
+    ></i>
+  </button>
 
-                <!-- Mobile Genres List -->
-                <div
-                  :class="[
-                    'overflow-hidden transition-all duration-500 ease-in-out',
-                    isGenresDropdownOpen ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0',
-                  ]"
-                >
-                  <div class="ml-4 pl-4 border-l border-gray-700/50 space-y-1">
-                    <div class="max-h-80 overflow-y-auto custom-scrollbar pr-2 space-y-1">
-                      <router-link
-                        v-for="[genreId, genreName] in Object.entries(GENRES)"
-                        :key="`mobile-${genreId}`"
-                        :to="`/genre/${genreId}`"
-                        @click="handleGenreClick()"
-                        class="block px-3 py-2.5 rounded-lg text-gray-400 hover:text-blue-400 hover:bg-white/5 transition-all duration-200 text-sm font-medium group"
-                      >
-                        <span class="group-hover:translate-x-1 transition-transform duration-200 inline-block">
-                          {{ genreName }}
-                        </span>
-                      </router-link>
-                    </div>
-                  </div>
-                </div>
-              </div>
+  <!-- Mobile Genres List -->
+  <div
+    :class="[
+      'overflow-hidden transition-all duration-500 ease-in-out',
+      isGenresDropdownOpen ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0',
+    ]"
+  >
+    <div class="ml-4 pl-4 border-l border-gray-700/50 space-y-1">
+      <div class="max-h-80 overflow-y-auto custom-scrollbar pr-2 space-y-1">
+        <router-link
+          v-for="[genreId, genreName] in Object.entries(GENRES)"
+          :key="`mobile-${genreId}`"
+          :to="`/genre/${genreId}`"
+          @click="handleGenreClick"
+          class="block px-3 py-2.5 rounded-lg text-gray-400 hover:text-blue-400 hover:bg-white/5 transition-all duration-200 text-sm font-medium group"
+        >
+          <span
+            class="group-hover:translate-x-1 transition-transform duration-200 inline-block"
+          >
+            {{ genreName }}
+          </span>
+        </router-link>
+      </div>
+    </div>
+  </div>
+</div>
 
               <!-- Other Mobile Items -->
               <router-link
@@ -418,11 +442,18 @@ onUnmounted(() => {
                   'flex items-center space-x-3 px-4 py-3 rounded-xl transition-all duration-300 relative group',
                   'hover:bg-white/10 hover:text-blue-400',
                   'text-gray-300',
-                  route.path === item.path ? 'text-blue-400 bg-blue-500/10 shadow-md shadow-blue-500/20' : '',
+                  route.path === item.path
+                    ? 'text-blue-400 bg-blue-500/10 shadow-md shadow-blue-500/20'
+                    : '',
                 ]"
               >
                 <div class="relative">
-                  <i :class="[item.icon, 'text-lg group-hover:scale-110 transition-transform duration-200']"></i>
+                  <i
+                    :class="[
+                      item.icon,
+                      'text-lg group-hover:scale-110 transition-transform duration-200',
+                    ]"
+                  ></i>
                   <span
                     v-if="item.badge"
                     class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center animate-pulse"
