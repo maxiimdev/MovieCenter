@@ -2,14 +2,14 @@
 import { useMovieStore } from '@/stores/movieStore'
 import MovieGrid from '@/components/layout/AppGridMovie.vue'
 import AppLoader from '@/components/common/AppLoader.vue'
-import { onMounted, ref, computed, onUnmounted } from 'vue'
+import { onMounted, ref, computed } from 'vue'
 import { getMoviesByGenre, getMoviesFromCollection } from '@/api/firebase'
 import type { MovieGenres } from '@/types/Movie'
 import { GENRES } from '@/constants/genres'
 
 const movieStore = useMovieStore()
 const isLoading = ref(false)
-const showScrollToTop = ref(false)
+
 
 // Популярные жанры для выпадающего списка
 const popularGenreIds = [28, 35, 18, 878, 27, 10749, 12, 16, 80, 14]
@@ -58,18 +58,11 @@ const loadMoviesByGenre = async () => {
   }
 }
 
-const handleScroll = () => {
-  showScrollToTop.value = window.scrollY > 300 // Показываем кнопку, если прокрутка > 300px
-}
 
-// Плавная прокрутка к началу
-const scrollToTop = () => {
-  window.scrollTo({ top: 0, behavior: 'smooth' })
-}
 
 // Загрузка всех фильмов при монтировании компонента
 onMounted(() => {
-  window.addEventListener('scroll', handleScroll)
+  
 
   isLoading.value = true
   getMoviesFromCollection()
@@ -83,28 +76,12 @@ onMounted(() => {
     })
 })
 
-onUnmounted(() => {
-  window.removeEventListener('scroll', handleScroll)
-})
+
 </script>
 
 <template>
-  <AppLoader v-if="isLoading" />
-  <button
-    v-if="showScrollToTop"
-    @click="scrollToTop"
-    class="fixed bottom-6 right-6 p-3 rounded-full bg-pink-600 hover:bg-pink-700 text-white shadow-lg transition-all duration-200 z-20"
-    title="Наверх"
-  >
-    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-      <path
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        stroke-width="2"
-        d="M5 10l7-7m0 0l7 7m-7-7v18"
-      />
-    </svg>
-  </button>
+  <AppLoader v-if="isLoading" :isLoading="isLoading"/>
+  
   <div
     class="min-h-screen md:p-8 bg-gradient-to-br from-purple-600 via-blue-600 to-indigo-800 relative"
   >

@@ -6,6 +6,7 @@ import { useMovieStore } from '@/stores/movieStore'
 import { computed, onMounted, ref } from 'vue'
 import type { Movie } from '@/types/Movie'
 import { GENRES } from '@/constants/genres'
+import AppLoader from '@/components/common/AppLoader.vue'
 
 const movieStore = useMovieStore()
 const router = useRouter()
@@ -138,7 +139,7 @@ const collectionStatus = computed(() => {
       color: 'text-emerald-600',
       icon: 'pi-heart',
       bgColor: 'bg-emerald-50',
-      ringColor: 'emerald-200/30',
+      ringColor: 'emerald-200',
     }
   if (count < 25)
     return {
@@ -146,14 +147,14 @@ const collectionStatus = computed(() => {
       color: 'text-violet-600',
       icon: 'pi-bookmark',
       bgColor: 'bg-violet-50',
-      ringColor: 'violet-200/30',
+      ringColor: 'violet-200',
     }
   if (count < 50)
     return {
       text: 'Эксперт',
       color: 'text-amber-600',
       icon: 'pi-crown',
-      bgColor: 'bg-amber-50/30',
+      bgColor: 'bg-amber-500',
       ringColor: 'amber-300/30',
     }
   return {
@@ -161,7 +162,7 @@ const collectionStatus = computed(() => {
     color: 'text-rose-600',
     icon: 'pi-star-fill',
     bgColor: 'bg-rose-50',
-    ringColor: 'rose-200/30',
+    ringColor: 'rose-200',
   }
 })
 
@@ -195,14 +196,7 @@ onMounted(async () => {
 
     <div class="max-w-6xl mx-auto relative z-10">
       <!-- Загрузка -->
-      <div v-if="isLoading" class="flex justify-center items-center h-64">
-        <div class="relative">
-          <div class="animate-spin rounded-full h-16 w-16 border-4 border-purple-200"></div>
-          <div
-            class="animate-spin rounded-full h-16 w-16 border-4 border-pink-500 border-t-transparent absolute top-0 left-0 animate-pulse"
-          ></div>
-        </div>
-      </div>
+      <AppLoader v-if="isLoading" :is-loading="isLoading"/>
 
       <!-- Основной контент -->
       <div v-else class="space-y-8">
@@ -228,14 +222,13 @@ onMounted(async () => {
             </div>
             <div>
               <h2 class="text-3xl font-bold text-white mb-2">Пользователь</h2>
-              <p class="text-purple-200 text-lg truncate max-w-52">{{ userStore.userId }}</p>
+              <p class="text-purple-200 text-lg truncate  max-w-52">{{ userStore.userId }}</p>
             </div>
           </div>
-
           <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             <!-- ID пользователя -->
             <div
-              class="backdrop-blur-md bg-gradient-to-br from-blue-500/20 to-cyan-500/20 rounded-2xl p-6 border border-blue-300/30 hover:border-blue-300/50 transition-all duration-300 hover:scale-105"
+              class="backdrop-blur-md bg-gradient-to-br from-blue-500 to-cyan-500 rounded-2xl p-6 border border-blue-300/30 hover:border-blue-300/50 transition-all duration-300 hover:scale-105"
             >
               <div class="flex items-center gap-3 mb-3">
                 <i class="pi pi-id-card text-cyan-400 text-2xl"></i>
@@ -246,7 +239,7 @@ onMounted(async () => {
 
             <!-- Дата регистрации -->
             <div
-              class="backdrop-blur-md bg-gradient-to-br from-emerald-500/20 to-teal-500/20 rounded-2xl p-6 border border-emerald-300/30 hover:border-emerald-300/50 transition-all duration-300 hover:scale-105"
+              class="backdrop-blur-md bg-gradient-to-br from-emerald-500 to-teal-500 rounded-2xl p-6 border border-emerald-300/30 hover:border-emerald-300/50 transition-all duration-300 hover:scale-105"
             >
               <div class="flex items-center gap-3 mb-3">
                 <i class="pi pi-calendar text-teal-400 text-2xl"></i>
@@ -257,7 +250,7 @@ onMounted(async () => {
 
             <!-- Возраст аккаунта -->
             <div
-              class="backdrop-blur-md bg-gradient-to-br from-violet-500/20 to-purple-500/20 rounded-2xl p-6 border border-violet-300/30 hover:border-violet-300/50 transition-all duration-300 hover:scale-105"
+              class="backdrop-blur-md bg-gradient-to-br from-violet-500 to-purple-500 rounded-2xl p-6 border border-violet-300/30 hover:border-violet-300/50 transition-all duration-300 hover:scale-105"
             >
               <div class="flex items-center gap-3 mb-3">
                 <i class="pi pi-clock text-purple-400 text-2xl"></i>

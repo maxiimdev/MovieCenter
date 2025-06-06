@@ -101,7 +101,7 @@ onUnmounted(() => {
   <Teleport to="body">
     <AppModal v-if="modalMovie" :is-open="isOpen" :movie="modalMovie" @close="closeModal" />
   </Teleport>
-  <AppLoader v-if="isLoading" />
+  <AppLoader v-if="isLoading" :is-loading="isLoading"/>
   <main v-else>
     <div class="relative h-screen overflow-hidden bg-black">
       <!-- Main Swiper -->
@@ -176,7 +176,7 @@ onUnmounted(() => {
 
                 <!-- Description -->
                 <p
-                  class="text-lg md:text-xl text-white/90 mb-8 leading-relaxed max-w-2xl line-clamp-3"
+                  class="text-lg md:text-xl text-white/90 mb-8 leading-relaxed max-w-2xl sm:line-clamp-3 line-clamp-2"
                 >
                   {{ movie.overview }}
                 </p>

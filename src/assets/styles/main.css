@@ -8,13 +8,13 @@ li {
   @apply h-96 bg-white/10 rounded-2xl overflow-hidden relative backdrop-blur-sm border border-white/20;
 }
 
-body:has(.fixed.inset-0) {
+body:has(.modal) {
   overflow: hidden;
 }
 
 @media (max-width: 1100px) {
   .swiper-button-next,
-.swiper-button-prev {
-  display: none !important;
-}
+  .swiper-button-prev {
+    display: none !important;
+  }
 }

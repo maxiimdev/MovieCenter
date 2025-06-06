@@ -113,53 +113,76 @@ const togglePasswordVisibility = () => {
   <transition name="notification" appear>
     <AppNotificationOpen v-if="isNotificationOpen" :message="errorMessage" />
   </transition>
+  <AppLoader v-if="isLoading" :is-loading="isLoading" />
 
-  <div class="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 relative overflow-hidden">
-    <AppLoader v-if="isLoading" />
-
+  <div
+    v-else
+    class="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 relative overflow-hidden"
+  >
     <!-- Animated background elements -->
     <div class="absolute inset-0 overflow-hidden pointer-events-none">
-      <div class="absolute -top-40 -right-40 w-80 h-80 bg-blue-500/20 rounded-full blur-3xl animate-pulse"></div>
-      <div class="absolute -bottom-40 -left-40 w-96 h-96 bg-purple-500/20 rounded-full blur-3xl animate-pulse delay-1000"></div>
-      <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-64 h-64 bg-pink-500/10 rounded-full blur-3xl animate-pulse delay-2000"></div>
+      <div
+        class="absolute -top-40 -right-40 w-80 h-80 bg-blue-500/20 rounded-full blur-3xl animate-pulse"
+      ></div>
+      <div
+        class="absolute -bottom-40 -left-40 w-96 h-96 bg-purple-500/20 rounded-full blur-3xl animate-pulse delay-1000"
+      ></div>
+      <div
+        class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-64 h-64 bg-pink-500/10 rounded-full blur-3xl animate-pulse delay-2000"
+      ></div>
     </div>
 
     <!-- Floating particles -->
     <div class="absolute inset-0 overflow-hidden pointer-events-none">
-      <div class="absolute top-1/4 left-1/4 w-2 h-2 bg-blue-400/60 rounded-full animate-float"></div>
-      <div class="absolute top-3/4 right-1/4 w-3 h-3 bg-purple-400/60 rounded-full animate-float-delayed"></div>
-      <div class="absolute top-1/2 right-1/3 w-1 h-1 bg-pink-400/60 rounded-full animate-float-slow"></div>
-      <div class="absolute bottom-1/4 left-1/3 w-2 h-2 bg-indigo-400/60 rounded-full animate-float"></div>
+      <div
+        class="absolute top-1/4 left-1/4 w-2 h-2 bg-blue-400/60 rounded-full animate-float"
+      ></div>
+      <div
+        class="absolute top-3/4 right-1/4 w-3 h-3 bg-purple-400/60 rounded-full animate-float-delayed"
+      ></div>
+      <div
+        class="absolute top-1/2 right-1/3 w-1 h-1 bg-pink-400/60 rounded-full animate-float-slow"
+      ></div>
+      <div
+        class="absolute bottom-1/4 left-1/3 w-2 h-2 bg-indigo-400/60 rounded-full animate-float"
+      ></div>
     </div>
 
     <main class="flex items-center justify-center min-h-screen p-4 relative z-10">
       <div class="w-full max-w-md">
         <!-- Main Container -->
-        <div class="bg-white/10 backdrop-blur-xl rounded-3xl shadow-2xl border border-white/20 overflow-hidden">
-          
+        <div
+          class="bg-white/10 backdrop-blur-xl rounded-3xl shadow-2xl border border-white/20 overflow-hidden"
+        >
           <!-- Header Section -->
           <div class="px-8 pt-8 pb-6 text-center">
             <!-- Logo -->
             <div class="flex items-center justify-center mb-6">
               <div class="relative">
-                <div class="w-16 h-16 bg-gradient-to-br from-blue-500 to-purple-600 rounded-2xl flex items-center justify-center shadow-lg">
+                <div
+                  class="w-16 h-16 bg-gradient-to-br from-blue-500 to-purple-600 rounded-2xl flex items-center justify-center shadow-lg"
+                >
                   <i class="pi pi-play text-white text-2xl"></i>
                 </div>
-                <div class="absolute inset-0 bg-gradient-to-br from-blue-400 to-purple-500 rounded-2xl blur opacity-50"></div>
+                <div
+                  class="absolute inset-0 bg-gradient-to-br from-blue-400 to-purple-500 rounded-2xl blur opacity-50"
+                ></div>
               </div>
             </div>
 
             <!-- Title -->
-            <h1 class="text-4xl font-bold bg-gradient-to-r from-blue-400 via-purple-400 to-pink-400 bg-clip-text text-transparent mb-2">
+            <h1
+              class="text-4xl font-bold bg-gradient-to-r from-blue-400 via-purple-400 to-pink-400 bg-clip-text text-transparent mb-2"
+            >
               MovieCenter
             </h1>
-            
+
             <!-- Subtitle -->
             <div v-if="!isEmail" class="space-y-2">
               <h2 class="text-2xl font-semibold text-white">Добро пожаловать!</h2>
               <p class="text-gray-300">Выберите способ входа в систему</p>
             </div>
-            
+
             <div v-else class="space-y-2">
               <h2 class="text-2xl font-semibold text-white">{{ titleText }}</h2>
               <div class="flex items-center justify-center space-x-2 text-sm">
@@ -176,7 +199,6 @@ const togglePasswordVisibility = () => {
 
           <!-- Content Section -->
           <div class="px-8 pb-8">
-            
             <!-- Auth Method Selection -->
             <div v-if="!isEmail" class="space-y-4">
               <button
@@ -187,7 +209,9 @@ const togglePasswordVisibility = () => {
                   <i class="pi pi-envelope text-lg"></i>
                   <span>Войти с Email</span>
                 </div>
-                <div class="absolute inset-0 bg-white/10 transform scale-x-0 group-hover:scale-x-100 transition-transform duration-300 origin-left"></div>
+                <div
+                  class="absolute inset-0 bg-white/10 transform scale-x-0 group-hover:scale-x-100 transition-transform duration-300 origin-left"
+                ></div>
               </button>
 
               <div class="relative flex items-center justify-center py-4">
@@ -207,7 +231,9 @@ const togglePasswordVisibility = () => {
                   <i class="pi pi-google text-lg"></i>
                   <span>Войти с Google</span>
                 </div>
-                <div class="absolute inset-0 bg-white/10 transform scale-x-0 group-hover:scale-x-100 transition-transform duration-300 origin-left"></div>
+                <div
+                  class="absolute inset-0 bg-white/10 transform scale-x-0 group-hover:scale-x-100 transition-transform duration-300 origin-left"
+                ></div>
               </button>
             </div>
 
@@ -267,7 +293,9 @@ const togglePasswordVisibility = () => {
                   <i class="pi pi-sign-in text-lg"></i>
                   <span>{{ submitButtonText }}</span>
                 </div>
-                <div class="absolute inset-0 bg-white/10 transform scale-x-0 group-hover:scale-x-100 transition-transform duration-300 origin-left"></div>
+                <div
+                  class="absolute inset-0 bg-white/10 transform scale-x-0 group-hover:scale-x-100 transition-transform duration-300 origin-left"
+                ></div>
               </button>
 
               <!-- Back Button -->
@@ -287,9 +315,7 @@ const togglePasswordVisibility = () => {
 
         <!-- Footer -->
         <div class="text-center mt-8">
-          <p class="text-gray-400 text-sm">
-            © 2025 MovieCenter. Все права защищены.
-          </p>
+          <p class="text-gray-400 text-sm">© 2025 MovieCenter. Все права защищены.</p>
         </div>
       </div>
     </main>
@@ -299,7 +325,8 @@ const togglePasswordVisibility = () => {
 <style scoped>
 /* Custom animations */
 @keyframes pulse {
-  0%, 100% {
+  0%,
+  100% {
     opacity: 0.5;
   }
   50% {
@@ -308,7 +335,8 @@ const togglePasswordVisibility = () => {
 }
 
 @keyframes float {
-  0%, 100% {
+  0%,
+  100% {
     transform: translateY(0px);
   }
   50% {
@@ -317,7 +345,8 @@ const togglePasswordVisibility = () => {
 }
 
 @keyframes float-delayed {
-  0%, 100% {
+  0%,
+  100% {
     transform: translateY(0px);
   }
   50% {
@@ -326,7 +355,8 @@ const togglePasswordVisibility = () => {
 }
 
 @keyframes float-slow {
-  0%, 100% {
+  0%,
+  100% {
     transform: translateY(0px);
   }
   50% {
@@ -395,7 +425,9 @@ button:active {
 
 /* Smooth transitions */
 * {
-  transition-property: color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;
+  transition-property:
+    color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow,
+    transform, filter, backdrop-filter;
   transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
   transition-duration: 150ms;
 }

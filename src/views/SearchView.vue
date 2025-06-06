@@ -45,7 +45,10 @@ onMounted(async () => {
 </script>
 
 <template>
+  <AppLoader v-if="isLoading" :is-loading="isLoading" />
+
   <main
+    v-else
     class="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 relative overflow-hidden"
   >
     <!-- Фоновые декоративные элементы -->
@@ -63,11 +66,11 @@ onMounted(async () => {
       style="animation-delay: 4s"
     ></div>
 
-    <div class="container mx-auto px-6 py-12 relative z-10">
+    <div class="container mx-auto md:px-6 py-12 relative z-10">
       <!-- Заголовок страницы -->
       <div class="text-center mb-12">
         <h1
-          class="text-5xl md:text-6xl font-bold mb-4 bg-gradient-to-r from-purple-400 via-pink-400 to-blue-400 bg-clip-text text-transparent"
+          class="sm:text-5xl text-4xl md:text-6xl font-bold mb-4 bg-gradient-to-r from-purple-400 via-pink-400 to-blue-400 bg-clip-text text-transparent"
         >
           Поиск Фильмов
         </h1>
@@ -77,7 +80,7 @@ onMounted(async () => {
       </div>
 
       <!-- Форма поиска -->
-      <div class="max-w-4xl mx-auto mb-16">
+      <div class="max-w-4xl mx-auto mb-16 px-5">
         <form @submit.prevent="searchMovies" class="relative">
           <div class="relative group">
             <!-- Фоновый эффект для поля ввода -->
@@ -118,7 +121,7 @@ onMounted(async () => {
               <button
                 type="submit"
                 :disabled="isLoading || searchQuery.length < 3"
-                class="px-8 py-6 bg-gradient-to-r from-purple-600 to-pink-600 text-white font-semibold hover:from-purple-700 hover:to-pink-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300 transform hover:scale-105 active:scale-95"
+                class="px-8 hidden md:block py-6 bg-gradient-to-r from-purple-600 to-pink-600 text-white font-semibold hover:from-purple-700 hover:to-pink-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300 transform hover:scale-105 active:scale-95"
               >
                 <span v-if="!isLoading" class="flex items-center gap-2">
                   <span>Поиск</span>
@@ -169,7 +172,7 @@ onMounted(async () => {
           <button
             v-for="[id, genre] in Object.entries(GENRES).slice(0, 7)"
             :key="id"
-            class="px-6 py-3 bg-white/10 backdrop-blur-sm border border-white/20 rounded-full text-white hover:bg-white/20 transition-all duration-300 transform hover:scale-105"
+            class="sm:px-6 px-3 py-3 bg-white/10 backdrop-blur-sm border border-white/20 rounded-full text-white hover:bg-white/20 transition-all duration-300 transform hover:scale-105"
           >
             <RouterLink :to="`/genre/${id}`">{{ genre }}</RouterLink>
           </button>
@@ -208,9 +211,6 @@ onMounted(async () => {
         </div>
       </div>
     </div>
-
-    <!-- Глобальный лоадер -->
-    <AppLoader v-if="isLoading" />
   </main>
 </template>
 

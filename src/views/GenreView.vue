@@ -14,12 +14,12 @@ const movieStore = useMovieStore()
 
 // Реактивные переменные
 const movies = ref<Movie[]>([])
-const loading = ref(true)
+const loading = ref(false)
 const loadingMore = ref(false)
 const error = ref<string | null>(null)
 const currentApiPage = ref(1)
 const hasMoreMovies = ref(true)
-const showScrollToTop = ref(false)
+const isScrollListenerActive = ref(false)
 
 // Получаем ID из параметров маршрута
 const genreId = computed(() => +route.params.id)
@@ -29,35 +29,51 @@ const genreName = computed(() => {
   return GENRES[genreId.value] || 'Неизвестный жанр'
 })
 
-// ВАЖНО: Отслеживаем изменения genreId для перезагрузки данных
-watch(genreId, (newGenreId, oldGenreId) => {
-  if (newGenreId !== oldGenreId) {
-    loadMovies()
-  }
-}, { immediate: false })
-
-// Обработчик прокрутки
-const handleScroll = () => {
-  showScrollToTop.value = window.scrollY > 300 // Показываем кнопку, если прокрутка > 300px
-}
-
-// Плавная прокрутка к началу
-const scrollToTop = () => {
-  window.scrollTo({ top: 0, behavior: 'smooth' })
-}
+// Отслеживаем изменения genreId для перезагрузки данных
+watch(
+  genreId,
+  (newGenreId, oldGenreId) => {
+    if (newGenreId !== oldGenreId && newGenreId) {
+      resetAndLoadMovies()
+    }
+  },
+  { immediate: false }
+)
 
 // Функция для проверки прокрутки и подгрузки следующей страницы
 const handleScrollPage = () => {
-  const bottomOfWindow =
-    window.innerHeight + window.scrollY >= document.documentElement.offsetHeight - 100
+  if (!isScrollListenerActive.value || loadingMore.value || !hasMoreMovies.value) {
+    return
+  }
+
+  const bottomOfWindow = 
+    window.innerHeight + window.scrollY >= document.documentElement.offsetHeight - 200
+
   if (bottomOfWindow) {
-    currentApiPage.value++
     loadMoreMovies()
   }
 }
 
+// Сброс состояния и загрузка фильмов
+const resetAndLoadMovies = async () => {
+  // Сбрасываем состояние
+  movies.value = []
+  currentApiPage.value = 1
+  hasMoreMovies.value = true
+  error.value = null
+  isScrollListenerActive.value = false
+
+  // Прокручиваем к началу страницы при смене жанра
+  window.scrollTo({ top: 0, behavior: 'smooth' })
+
+  // Загружаем фильмы
+  await loadMovies()
+}
+
 // Загрузка фильмов (первая страница)
 const loadMovies = async () => {
+  if (loading.value) return
+
   try {
     loading.value = true
     error.value = null
@@ -65,36 +81,51 @@ const loadMovies = async () => {
     // Загружаем коллекцию пользователя для установки статуса isAdd
     await movieStore.loadMoviesCollection()
 
-    // Сбрасываем состояние
-    movies.value = []
-    currentApiPage.value = 1
-    hasMoreMovies.value = true
-
-    // Прокручиваем к началу страницы при смене жанра
-    window.scrollTo({ top: 0, behavior: 'smooth' })
-
     // Загружаем первую страницу фильмов
-    await loadMoreMovies()
+    const fetchedMovies = await moviedbService.getMoviesByGenre(genreId.value, currentApiPage.value)
+
+    if (fetchedMovies.length === 0) {
+      hasMoreMovies.value = false
+      movies.value = []
+      return
+    }
+
+    // Устанавливаем статус isAdd для фильмов
+    const moviesWithStatus = fetchedMovies.map((movie) => ({
+      ...movie,
+      isAdd: movieStore.moviesCollection.some((m) => m.id === movie.id),
+    }))
+
+    movies.value = moviesWithStatus
+    currentApiPage.value = 2 // Следующая страница для loadMoreMovies
+
+    // Проверяем, есть ли еще фильмы
+    if (fetchedMovies.length < 20) {
+      hasMoreMovies.value = false
+    }
+
+    // Активируем слушатель скролла только после успешной загрузки
+    isScrollListenerActive.value = true
+
   } catch (err) {
     console.error('Ошибка при загрузке фильмов по жанру:', err)
     error.value = 'Не удалось загрузить фильмы. Попробуйте позже.'
+    movies.value = []
+    hasMoreMovies.value = false
   } finally {
     loading.value = false
   }
 }
 
 // Загрузка дополнительных фильмов
-const loadMoreMovies = async (num: number = 0) => {
+const loadMoreMovies = async () => {
   if (!hasMoreMovies.value || loadingMore.value) return
 
   try {
     loadingMore.value = true
 
     // Загружаем фильмы с текущей страницы API
-    const fetchedMovies = await moviedbService.getMoviesByGenre(
-      genreId.value,
-      currentApiPage.value + num,
-    )
+    const fetchedMovies = await moviedbService.getMoviesByGenre(genreId.value, currentApiPage.value)
 
     if (fetchedMovies.length === 0) {
       hasMoreMovies.value = false
@@ -114,10 +145,14 @@ const loadMoreMovies = async (num: number = 0) => {
     currentApiPage.value++
 
     // Проверяем, есть ли еще фильмы (если пришло меньше 20, значит это последняя страница)
-    
+    if (fetchedMovies.length < 20) {
+      hasMoreMovies.value = false
+    }
+
   } catch (err) {
     console.error('Ошибка при загрузке дополнительных фильмов:', err)
-    // Не показываем ошибку для дополнительной загрузки, просто логируем
+    // Не показываем ошибку для дополнительной загрузки, просто останавливаем
+    hasMoreMovies.value = false
   } finally {
     loadingMore.value = false
   }
@@ -130,42 +165,38 @@ const goBack = () => {
 
 // Перезагрузка страницы
 const retryLoad = () => {
-  loadMovies()
+  resetAndLoadMovies()
+}
+
+// Обновление статуса фильма в коллекции
+const updateMovieStatus = (movieId: number, isAdd: boolean) => {
+  const movieIndex = movies.value.findIndex(m => m.id === movieId)
+  if (movieIndex !== -1) {
+    movies.value[movieIndex].isAdd = isAdd
+  }
 }
 
 onMounted(() => {
-  loadMovies()
-  window.addEventListener('scroll', handleScroll)
-  window.addEventListener('scroll', handleScrollPage)
+  // Загружаем фильмы при монтировании компонента
+  if (genreId.value) {
+    resetAndLoadMovies()
+  }
+
+  // Добавляем слушатель скролла
+  window.addEventListener('scroll', handleScrollPage, { passive: true })
 })
 
 onUnmounted(() => {
-  window.removeEventListener('scroll', handleScroll)
+  // Убираем слушатель при размонтировании
   window.removeEventListener('scroll', handleScrollPage)
+  isScrollListenerActive.value = false
 })
 </script>
 
 <template>
   <div class="min-h-screen bg-gray-900 text-white">
-    <!-- Кнопка "Наверх" -->
-    
-    <button
-      v-if="showScrollToTop"
-      @click="scrollToTop"
-      class="fixed bottom-6 right-6 p-3 rounded-full bg-blue-600 hover:bg-blue-700 text-white shadow-lg transition-all duration-200 z-20"
-      title="Наверх"
-    >
-      <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          stroke-width="2"
-          d="M5 10l7-7m0 0l7 7m-7-7v18"
-        />
-      </svg>
-    </button>
     <!-- Хедер с навигацией -->
-    <div class="sticky top-15 bg-gray-900/95 backdrop-blur-sm border-b border-gray-800 z-10">
+    <div class="sticky top-0 bg-gray-900/95 backdrop-blur-sm border-b border-gray-800 z-10">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
         <div class="flex items-center justify-between">
           <div class="flex items-center space-x-4">
@@ -185,7 +216,7 @@ onUnmounted(() => {
             <div>
               <h1 class="text-2xl sm:text-3xl font-bold text-white">{{ genreName }}</h1>
               <p class="text-gray-400 text-sm sm:text-base">
-                {{ movies.length > 0 ? `${movies.length} фильмов найдено` : 'Загрузка...' }}
+                {{ movies.length > 0 ? `${movies.length} фильмов найдено` : loading ? 'Загрузка...' : 'Нет фильмов' }}
               </p>
             </div>
           </div>
@@ -202,13 +233,13 @@ onUnmounted(() => {
     <!-- Основной контент -->
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       <!-- Состояние загрузки -->
-      <div v-if="loading" class="flex flex-col items-center justify-center py-20">
+      <div v-if="loading && movies.length === 0" class="flex flex-col items-center justify-center py-20">
         <div class="animate-spin rounded-full h-16 w-16 border-b-2 border-blue-500 mb-6"></div>
         <p class="text-gray-400 text-lg">Загружаем фильмы жанра "{{ genreName }}"...</p>
       </div>
 
       <!-- Состояние ошибки -->
-      <div v-else-if="error" class="flex flex-col items-center justify-center py-20">
+      <div v-else-if="error && movies.length === 0" class="flex flex-col items-center justify-center py-20">
         <div class="text-6xl mb-4">⚠️</div>
         <p class="text-red-400 text-lg mb-6 text-center max-w-md">{{ error }}</p>
         <button
@@ -220,7 +251,7 @@ onUnmounted(() => {
       </div>
 
       <!-- Пустое состояние -->
-      <div v-else-if="movies.length === 0" class="flex flex-col items-center justify-center py-20">
+      <div v-else-if="!loading && movies.length === 0" class="flex flex-col items-center justify-center py-20">
         <div class="text-6xl mb-4">🎬</div>
         <h2 class="text-xl font-semibold text-white mb-2">Фильмы не найдены</h2>
         <p class="text-gray-400 text-center max-w-md">
@@ -233,18 +264,30 @@ onUnmounted(() => {
         <!-- Сетка карточек фильмов -->
         <div
           id="movies-grid"
-          class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6 mb-8"
+          class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-6 mb-8"
         >
           <div
             v-for="movie in movies"
             :key="movie.id"
-            class="transform transition-transform duration-200 mx-auto"
+            class="transform transition-transform duration-200 hover:scale-105"
           >
-            <AppGenreCard :movie="movie" />
+            <AppGenreCard 
+              :movie="movie" 
+              @update-status="updateMovieStatus"
+            />
           </div>
         </div>
 
-        
+        <!-- Индикатор загрузки дополнительных фильмов -->
+        <div v-if="loadingMore" class="flex justify-center items-center py-8">
+          <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500 mr-3"></div>
+          <span class="text-gray-400">Загружаем еще фильмы...</span>
+        </div>
+
+        <!-- Сообщение о том, что больше фильмов нет -->
+        <div v-else-if="!hasMoreMovies && movies.length > 0" class="text-center py-8">
+          <p class="text-gray-400">Больше фильмов в этом жанре нет</p>
+        </div>
       </div>
     </div>
   </div>
@@ -254,21 +297,6 @@ onUnmounted(() => {
 /* Плавные переходы для карточек */
 .transform {
   transition: transform 0.2s ease-in-out;
-}
-
-/* Адаптивность для мобильных устройств */
-@media (max-width: 640px) {
-  .grid {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 1rem;
-  }
-}
-
-@media (max-width: 480px) {
-  .grid {
-    grid-template-columns: 1fr;
-    gap: 1rem;
-  }
 }
 
 /* Стилизация скроллбара */

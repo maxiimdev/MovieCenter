@@ -77,7 +77,7 @@ const scrollToGenre = (genreId: string) => {
   if (genreId) {
     const element = document.getElementById(`genre-section-${genreId}`)
     if (element) {
-      const offset = 200 // Отступ сверху в пикселях
+      const offset = 220 // Отступ сверху в пикселях
       const elementPosition = element.getBoundingClientRect().top + window.scrollY
       window.scrollTo({
         top: elementPosition - offset,
@@ -154,7 +154,19 @@ const scrollToGenre = (genreId: string) => {
         <div class="px-4 sm:px-6 lg:px-8">
           <div class="max-w-[90vw] mx-auto">
             <div class="flex items-center justify-between mb-6">
-              <h2 class="text-2xl font-bold text-white">{{ genre.name }}</h2>
+              <div
+                class="text-2xl font-bold text-white flex items-center justify-between w-full sm:pr-10 pr-2"
+              >
+                <h2>{{ genre.name }}</h2>
+                <RouterLink :to="`/genre/${genre.id}`" class="text-orange-600">
+                  <span
+                    class="bg-gradient-to-r from-red-400 to-purple-400 bg-clip-text text-transparent"
+                  >
+                    Все
+                  </span>
+                </RouterLink>
+              </div>
+
               <div class="hidden sm:flex space-x-2">
                 <button
                   @click="scrollGenre(genre.id, 'left')"
@@ -193,7 +205,7 @@ const scrollToGenre = (genreId: string) => {
                 <div
                   v-for="movie in genre.movies"
                   :key="movie.id"
-                  class="flex-none w-72 scroll-snap-align-start"
+                  class="flex-none w-48 md:w-72 scroll-snap-align-start"
                 >
                   <GenreMovieCard :movie="movie" />
                 </div>

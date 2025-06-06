@@ -36,13 +36,13 @@ defineProps({
   </div>
 
   <!-- Основной контент -->
-  <div v-else class="min-h-screen p-8 relative">
+  <div v-else class="min-h-screen md:p-8 p-3 relative">
     <!-- Фоновый эффект -->
 
     <!-- Сетка карточек -->
     <div
       v-if="movies.length"
-      class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-1 gap-6 max-w-7xl mx-auto relative z-10"
+      class=" flex flex-col gap-5 mx-auto relative z-10"
     >
       <div
         v-for="(movie, index) in movies"

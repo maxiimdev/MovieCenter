@@ -77,13 +77,16 @@ const shortOverview = computed(() => {
 const watchTrailer = async (movieId: string) => {
   try {
     const trailerUrl = await moviedbService.getMovieTrailer(movieId)
-
     if (trailerUrl) {
-      window.open(trailerUrl, '_blank', 'noopener,noreferrer')
+      const validUrl = trailerUrl.startsWith('https://') ? trailerUrl : `https://${trailerUrl}`
+      const newWindow = window.open(validUrl, '_blank', 'noopener,noreferrer')
+      if (!newWindow) {
+        openNotification('Всплывающее окно заблокировано. Разрешите всплывающие окна в настройках браузера.')
+      }
     } else {
       openNotification(`Трейлер не найден для фильма с ID: ${movieId}`)
     }
-  } catch {
+  } catch  {
     openNotification(`Ошибка при получении трейлера`)
   }
 }
@@ -123,18 +126,18 @@ onMounted(async () => {
     <AppNotificationOpen v-if="isNotificationOpen" :message="errorMessage" />
   </Teleport>
   <div
-    class="group relative cursor-pointer bg-gradient-to-br from-gray-900 to-gray-800 rounded-xl overflow-hidden shadow-lg hover:shadow-2xl transform hover:scale-105 transition-all duration-300 border border-gray-700 hover:border-gray-600"
+    class="group mt-1 relative cursor-pointer bg-gradient-to-br from-gray-900 to-gray-800 rounded-xl overflow-hidden shadow-lg hover:shadow-2xl hover:scale-101 transform transition-all duration-300 border border-gray-700 hover:border-gray-600"
     @mouseenter="isHovered = true"
     @mouseleave="isHovered = false"
     @click="openModal"
   >
     <!-- Постер фильма -->
-    <div class="relative aspect-[2/3]">
-      <img :src="posterUrl" :alt="movie.title" class="w-full h-full object-cover" loading="lazy" />
+    <div class="relative md:aspect-[2/3]">
+      <img :src="posterUrl" :alt="movie.title" class="w-full h-full " loading="lazy" />
 
       <!-- Рейтинг -->
       <div
-        class="absolute top-3 right-3 w-12 h-12 bg-black bg-opacity-80 backdrop-blur rounded-full flex items-center justify-center border-2 border-white/20"
+        class="absolute hidden md:flex top-3 right-3 w-12 h-12 bg-black bg-opacity-80 backdrop-blur rounded-full  items-center justify-center border-2 border-white/20"
       >
         <div class="text-center">
           <div :class="['text-xs font-bold', ratingColor]">{{ ratingPercent }}%</div>
@@ -143,10 +146,10 @@ onMounted(async () => {
 
       <!-- Оверлей при наведении -->
       <div
-        class="absolute inset-0 bg-opacity-0 group-hover:bg-opacity-70 transition-all duration-300 flex items-start py-5"
+        class="absolute inset-0 bg-opacity-0 group-hover:bg-opacity-70 transition-all duration-300 flex py-5"
       >
         <div
-          class="opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col gap-2 p-2"
+          class="opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex gap-2 p-2  flex-col"
         >
           <!-- Кнопка просмотра трейлера -->
           <button
@@ -194,19 +197,14 @@ onMounted(async () => {
             ></div>
           </button>
 
-          <!-- кнопка дополнительно -->
-          <button
-            @click.stop="openModal"
-            class="bg-gray-300 cursor-pointer text-black px-4 py-2 rounded-full font-semibold hover:bg-gray-200 transition-colors duration-200 flex items-center space-x-2"
-          >
-            <i class="pi pi-ellipsis-v"></i>
-          </button>
+          
+         
         </div>
       </div>
     </div>
 
     <!-- Информация о фильме -->
-    <div class="p-4 min-h-56 cursor-pointer">
+    <div class="p-4 min-h-56 cursor-pointer hidden md:block">
       <!-- Название и год -->
       <div class="mb-3">
         <h3
