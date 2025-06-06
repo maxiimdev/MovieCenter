@@ -12,9 +12,9 @@ const props = defineProps<{
 }>()
 
 // Emit для закрытия модального окна
-const emit = defineEmits<{
-  (e: 'close'): void
-}>()
+// const emit = defineEmits<{
+//   (e: 'close', closeModal: Function): void
+// }>()
 
 // Состояние для URL трейлера и загрузки
 const trailerUrl = ref<string | null>(null)
@@ -68,21 +68,21 @@ watch(
 )
 
 // Функция закрытия модального окна
-const closeVideoModal = () => {
-  isOpenVideo.value = false
-}
+// const closeVideoModal = () => {
+//   isOpenVideo.value = false
+// }
 
 // Закрытие по клику на backdrop
 const handleBackdropClick = (event: Event) => {
   if (event.target === event.currentTarget) {
-    closeModal()
+    // closeModal()
   }
 }
 
 // Закрытие по Escape
 const handleKeydown = (event: KeyboardEvent) => {
   if (event.key === 'Escape') {
-    closeModal()
+    // closeModal()
   }
 }
 
@@ -146,7 +146,7 @@ watch(
             
             <!-- Кнопка закрытия -->
             <button
-              @click="closeModal"
+              
               class="absolute top-4 right-4 z-10 w-10 h-10 lg:w-12 lg:h-12 bg-black/50 backdrop-blur-sm text-white rounded-full hover:bg-black/70 transition-all duration-300 border border-white/20 hover:scale-110 flex items-center justify-center group"
             >
               <i class="pi pi-times text-lg group-hover:rotate-90 transition-transform duration-300"></i>
