@@ -124,6 +124,7 @@ const formatDate = computed(() => {
 
   <main>
     <div
+    @click="openModal"
       class="group relative bg-gradient-to-br from-gray-900 to-gray-800 rounded-2xl overflow-hidden shadow-2xl hover:shadow-3xl transition-all duration-500 hover:scale-[1.02] hover:-translate-y-2 w-full max-w-7xl mx-auto"
     >
       <!-- Background Image with Overlay -->
@@ -205,7 +206,7 @@ const formatDate = computed(() => {
           <div class="flex gap-2  ">
             <!-- Mobile Add Button -->
             <button
-              @click="toggleMovie(movie)"
+              @click.stop="toggleMovie(movie)"
               :disabled="isLoading"
               :class="[
                 'flex items-center gap-1 px-3 py-2 rounded-lg font-medium transition-all duration-300 text-xs ',
@@ -229,7 +230,7 @@ const formatDate = computed(() => {
 
             <!-- Mobile Trailer Button -->
             <button
-              @click="watchTrailer(movie.id.toString())"
+              @click.stop="watchTrailer(movie.id.toString())"
               class="flex items-center justify-center gap-1 px-3 py-2 bg-white/10 backdrop-blur text-white rounded-lg font-medium hover:bg-white/20 transition-all duration-300 border border-white/20 text-xs"
             >
               <i class="pi pi-play text-xs"></i>
@@ -238,7 +239,7 @@ const formatDate = computed(() => {
 
             <!-- Mobile More Button -->
             <button
-              @click="openModal"
+              @click.stop="openModal"
               class="w-8 h-8 bg-white/10 backdrop-blur text-white rounded-lg hover:bg-white/20 transition-all duration-300 border border-white/20 flex items-center justify-center"
             >
               <i class="pi pi-ellipsis-v text-xs"></i>
