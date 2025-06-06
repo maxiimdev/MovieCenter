@@ -10,7 +10,6 @@ import { GENRES } from '@/constants/genres'
 const movieStore = useMovieStore()
 const isLoading = ref(false)
 
-
 // Популярные жанры для выпадающего списка
 const popularGenreIds = [28, 35, 18, 878, 27, 10749, 12, 16, 80, 14]
 const selectedGenre = ref('')
@@ -58,12 +57,8 @@ const loadMoviesByGenre = async () => {
   }
 }
 
-
-
 // Загрузка всех фильмов при монтировании компонента
 onMounted(() => {
-  
-
   isLoading.value = true
   getMoviesFromCollection()
     .then((movies) => {
@@ -75,13 +70,11 @@ onMounted(() => {
       isLoading.value = false
     })
 })
-
-
 </script>
 
 <template>
-  <AppLoader v-if="isLoading" :isLoading="isLoading"/>
-  
+  <AppLoader v-if="isLoading" :isLoading="isLoading" />
+
   <div
     class="min-h-screen md:p-8 bg-gradient-to-br from-purple-600 via-blue-600 to-indigo-800 relative"
   >
@@ -108,7 +101,15 @@ onMounted(() => {
     </div>
 
     <!-- Сетка фильмов с фильтрацией -->
+    <div v-if="!filteredMovies.length">
+      <span
+        class="bg-gradient-to-r from-red-400 to-purple-400 bg-clip-text text-transparent flex justify-center items-center text-7xl font-semibold"
+      >
+        Фильмов нет
+      </span>
+    </div>
     <MovieGrid
+      v-else
       :movies="filteredMovies"
       :emptyMessage="
         selectedGenre

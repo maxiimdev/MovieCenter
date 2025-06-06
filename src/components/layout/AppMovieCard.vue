@@ -346,7 +346,7 @@ const formatDate = computed(() => {
             <div class="flex flex-wrap gap-3">
               <!-- Add to Collection Button -->
               <button
-                @click="toggleMovie(movie)"
+                @click.stop="toggleMovie(movie)"
                 :disabled="isLoading"
                 :class="[
                   'flex items-center gap-2 px-6 py-3 rounded-xl font-semibold transition-all duration-300 shadow-lg',
@@ -373,7 +373,7 @@ const formatDate = computed(() => {
 
               <!-- Watch Trailer Button -->
               <button
-                @click="watchTrailer(movie.id.toString())"
+                @click.stop="watchTrailer(movie.id.toString())"
                 class="flex items-center gap-2 px-6 py-3 bg-white/10 backdrop-blur text-white rounded-xl font-semibold hover:bg-white/20 transition-all duration-300 border border-white/20 hover:scale-105 shadow-lg"
               >
                 <i class="pi pi-play"></i>
@@ -382,7 +382,7 @@ const formatDate = computed(() => {
 
               <!-- More Options Button -->
               <button
-                @click="openModal"
+                @click.stop="openModal"
                 class="w-12 h-12 bg-white/10 backdrop-blur text-white rounded-xl hover:bg-white/20 transition-all duration-300 border border-white/20 hover:scale-105"
               >
                 <i class="pi pi-ellipsis-v"></i>
