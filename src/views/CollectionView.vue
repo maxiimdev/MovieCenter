@@ -103,7 +103,7 @@ onMounted(() => {
     <!-- Сетка фильмов с фильтрацией -->
     <div v-if="!filteredMovies.length">
       <span
-        class="bg-gradient-to-r from-red-400 to-purple-400 bg-clip-text text-transparent flex justify-center items-center text-7xl font-semibold"
+        class="bg-gradient-to-r from-red-400 to-purple-400 bg-clip-text text-transparent flex justify-center items-center text-4xl md:text-7xl font-semibold"
       >
         Фильмов нет
       </span>
