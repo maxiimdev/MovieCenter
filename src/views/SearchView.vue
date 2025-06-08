@@ -6,11 +6,31 @@ import { useMovieStore } from '@/stores/movieStore'
 import AppGridMovie from '@/components/layout/AppGridMovie.vue'
 import AppLoader from '@/components/common/AppLoader.vue'
 import { GENRES } from '@/constants/genres'
+import { debounce } from 'lodash'
 
 const movieStore = useMovieStore()
 const searchQuery = ref('')
 const isLoading = ref(false)
 const hasSearched = ref(false)
+const isSearch = ref(false)
+
+// Debounced search function to limit frequent API calls
+const debouncedSearch = debounce(async (query: string) => {
+  if (query.length < 3) return
+
+  try {
+    isSearch.value = true
+    hasSearched.value = true
+    const results: Movie[] = await moviedbService.searchMovies(query)
+    movieStore.movies = results
+    // Update movie status after search results are fetched
+    movieStore.updateMoviesStatusLocal()
+  } catch (error) {
+    console.error('Ошибка поиска:', error)
+  } finally {
+    isSearch.value = false
+  }
+}, 500)
 
 watch(
   () => movieStore.moviesCollection.length,
@@ -21,24 +41,12 @@ watch(
   },
 )
 
-async function searchMovies() {
-  if (searchQuery.value.length < 3) return
+// Trigger search on input change
+watch(searchQuery, (newQuery) => {
+  debouncedSearch(newQuery)
+})
 
-  try {
-    isLoading.value = true
-    hasSearched.value = true
-    const results: Movie[] = await moviedbService.searchMovies(searchQuery.value)
-    movieStore.movies = results
-    // Обновляем статус фильмов после получения результатов поиска
-    movieStore.updateMoviesStatusLocal()
-  } catch (error) {
-    console.error('Ошибка поиска:', error)
-  } finally {
-    isLoading.value = false
-  }
-}
-
-// При монтировании компонента загружаем коллекцию
+// Load movie collection on component mount
 onMounted(async () => {
   await movieStore.loadMoviesCollection()
 })
@@ -81,7 +89,7 @@ onMounted(async () => {
 
       <!-- Форма поиска -->
       <div class="max-w-4xl mx-auto mb-16 px-5">
-        <form @submit.prevent="searchMovies" class="relative">
+        <form @submit.prevent="debouncedSearch(searchQuery)" class="relative">
           <div class="relative group">
             <!-- Фоновый эффект для поля ввода -->
             <div
@@ -119,6 +127,7 @@ onMounted(async () => {
 
               <!-- Кнопка поиска -->
               <button
+                @click="debouncedSearch(searchQuery)"
                 type="submit"
                 :disabled="isLoading || searchQuery.length < 3"
                 class="px-8 hidden md:block py-6 bg-gradient-to-r from-purple-600 to-pink-600 text-white font-semibold hover:from-purple-700 hover:to-pink-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300 transform hover:scale-105 active:scale-95"
@@ -178,9 +187,10 @@ onMounted(async () => {
           </button>
         </div>
       </div>
+      <AppLoader v-if="isSearch" :is-loading="isLoading" />
 
       <!-- Результаты поиска -->
-      <div class="relative" v-if="movieStore.movies">
+      <div class="relative" v-if="movieStore.movies && !isSearch">
         <!-- Фон для результатов -->
         <div
           v-if="hasSearched"

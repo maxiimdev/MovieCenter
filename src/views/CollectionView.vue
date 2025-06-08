@@ -76,10 +76,22 @@ onMounted(() => {
   <AppLoader v-if="isLoading" :isLoading="isLoading" />
 
   <div
-    class="min-h-screen md:p-8 bg-gradient-to-br from-purple-600 via-blue-600 to-indigo-800 relative"
+    class="min-h-screen p-1 md:p-8 bg-gradient-to-br  from-slate-900 via-purple-900 to-slate-900 relative"
   >
+  <div
+      class="absolute top-80 left-30 w-72 h-72 bg-purple-500/10 rounded-full blur-3xl animate-pulse"
+    ></div>
+    <div
+      class="absolute top-10 right-10 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl animate-pulse"
+      style="animation-delay: 2s"
+    ></div>
+    <div
+      class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-80 h-80 bg-pink-500/10 rounded-full blur-3xl animate-pulse"
+      style="animation-delay: 4s"
+    ></div>
+   
     <!-- Выпадающий список для выбора жанра -->
-    <div class="mb-6 flex flex-col items-center px-8 pt-8">
+    <div  class="mb-6 flex flex-col items-center px-8 pt-8">
       <select
         v-model="selectedGenre"
         @change="loadMoviesByGenre"
@@ -99,17 +111,29 @@ onMounted(() => {
         </span>
       </div>
     </div>
-
-    <!-- Сетка фильмов с фильтрацией -->
-    <div v-if="!filteredMovies.length">
+    <div
+      v-if="!filteredMovies.length"
+      class="from-purple-900/20 to-red-700/20 bg-gradient-to-br p-8 rounded-lg shadow-lg w-[90vw] lg:w-1/2 mx-auto mt-12 flex flex-col items-center justify-center"
+    >
       <span
         class="bg-gradient-to-r from-red-400 to-purple-400 bg-clip-text text-transparent flex justify-center items-center text-4xl md:text-7xl font-semibold"
       >
         Фильмов нет
       </span>
+      <p class="text-white/70 text-lg mt-4">
+        Похоже, что в вашей коллекции нет фильмов. Добавьте фильмы, чтобы начать просмотр.
+      </p>
+      <router-link
+        to="/search"
+        class="mt-6 bg-gradient-to-br from-purple-600 to-indigo-800 hover:from-purple-700 hover:to-indigo-700 hover:scale-105 text-white font-semibold py-2 px-4 rounded-lg transition-colors"
+      >
+        Перейти к поиску фильмов
+      </router-link>
     </div>
+    <!-- Сетка фильмов с фильтрацией -->
+
     <MovieGrid
-      v-else
+    v-else
       :movies="filteredMovies"
       :emptyMessage="
         selectedGenre
